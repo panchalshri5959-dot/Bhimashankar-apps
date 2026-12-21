@@ -1,4 +1,4 @@
-const CACHE='bf-app-v17';
+const CACHE='bf-app-v18';
 const FILES=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./icon-maskable-180.png','./logo.png','./lib/html2canvas.min.js','./lib/jspdf.umd.min.js','./lib/qrcode.js','./lib/cloud-config.js','./lib/cloud.js','./lib/contacts.js','./lib/photoedit.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
