@@ -688,6 +688,7 @@ function settingsHTML(){
  <a href="../" class="btn gr full" style="text-decoration:none;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:14px">⌂ मुख्य पान · Bhimashankar Apps</a>
  <div class="card" style="margin-bottom:14px"><h2>☁ क्लाउड बॅकअप</h2><p class="sm mut" style="margin-top:0">तुमचा डेटा क्लाउडवर आपोआप सेव्ह होतो. दुसऱ्या फोनवर याच ई-मेलने लॉगिन केल्यास सगळा डेटा दिसेल.</p>
  ${window.Cloud&&Cloud.uid?`<div class="sm">ई-मेल: <b data-keep>${esc(Cloud.email)}</b></div><div class="sm" style="margin:4px 0 12px">स्थिती: <b id="cloudStatus" data-keep>${esc(Cloud.statusText())}</b></div><div class="row wrap"><button class="btn grow" data-a="cloudSync">आत्ता सर्व डेटा क्लाउडवर पाठवा</button><button class="btn line grow" data-a="cloudOut">लॉगआउट</button></div>`:'<div class="tip" style="margin:0">क्लाउड सुरू नाही (इंटरनेट/लॉगिन तपासा).</div>'}</div>
+ <div class="card" style="margin-bottom:14px"><h2>चुकीचे फोटो दुरुस्त करा</h2><p class="sm mut" style="margin-top:0">फोटो उघडल्यावर दुसराच फोटो दिसत असेल तर हे दाबा. मोठे फोटो क्लाउडवरून पुन्हा घेतले जातात.</p><button class="btn sec full" data-a="repairImgs">फोटो दुरुस्त करा</button></div>
  <div class="card" style="margin-bottom:14px"><h2>डुप्लिकेट फोटो</h2><p class="sm mut" style="margin-top:0">एकच फोटो दोनदा आला असेल तर तो शोधून एक ठेवा. ऑर्डरमधील फोटो आपोआप योग्य फोटोला जोडले जातात.</p><button class="btn sec full" data-a="dedupe">डुप्लिकेट शोधा व काढा</button></div>
  <div class="card"><h2>बॅकअप</h2><p class="sm mut" style="margin-top:0">अॅप बंद करून पुन्हा सुरू केला तरी सर्व फोटो, ग्राहक व ऑर्डर तसेच राहतात. ते फक्त या मोबाईलमध्ये साठवले जातात. फोन बदलण्याआधी किंवा ब्राउझर डेटा clear करण्याआधी बॅकअप घ्या.</p><p class="sm" id="persistInfo" style="margin-top:0"></p>
  <div class="row wrap"><button class="btn grow" data-a="backup">बॅकअप फाईल बनवा</button><button class="btn line grow" data-a="restore">बॅकअप परत आणा</button></div></div>`;
@@ -929,6 +930,14 @@ function pickListHTML(q){
 function ask(msg,label,fn,danger=true,title){S.askFn=fn;openSheet({t:'ask',msg,label,danger,title})}
 
 /* ---------- viewer ---------- */
+/* big image must match its thumb; a wrong local copy (shows another photo) is replaced from cloud */
+async function imgHash(src){try{const im=await loadImgEl(src);const c=document.createElement('canvas');c.width=9;c.height=8;const x=c.getContext('2d');x.drawImage(im,0,0,9,8);const d=x.getImageData(0,0,9,8).data;let b='';for(let y=0;y<8;y++)for(let i=0;i<8;i++){const a=d[(y*9+i)*4]*.3+d[(y*9+i)*4+1]*.59+d[(y*9+i)*4+2]*.11,e=d[(y*9+i+1)*4]*.3+d[(y*9+i+1)*4+1]*.59+d[(y*9+i+1)*4+2]*.11;b+=a>e?'1':'0'}return{b,ar:im.width/im.height}}catch(e){return null}}
+async function imgMatches(thumb,data){const [a,b]=await Promise.all([imgHash(thumb),imgHash(data)]);if(!a||!b)return true;if(Math.abs(a.ar-b.ar)>.08)return false;let n=0;for(let i=0;i<64;i++)if(a.b[i]!==b.b[i])n++;return n<=14}
+async function loadBigImg(p){
+ const r=await DB.get('imgs',p.id);let data=r&&r.data;
+ if(data&&!(await imgMatches(p.thumb,data))){await DB.del('imgs',p.id,true);data=null}
+ if(!data&&typeof CS!=='undefined'&&CS.on){const d=await CS.fetchImg(p.id,true);if(d&&await imgMatches(p.thumb,d)){data=d;await DB.put('imgs',{id:p.id,data:d},true)}else{await DB.del('imgs',p.id,true);data=null}}
+ return data}
 function renderViewer(){
  const v=$('#viewer');const d=S.viewer;if(!d){v.hidden=true;v.innerHTML='';return}
  const p=photo(d.ids[d.i]);if(!p){v.hidden=true;return}
@@ -938,7 +947,7 @@ function renderViewer(){
  <div class="vimg" id="vimg"><img id="vpic" src="${p.thumb}" alt="">${d.ids.length>1?'<button class="vnav" style="left:6px" data-a="vprev">‹</button><button class="vnav" style="right:6px" data-a="vnext">›</button>':''}</div>
  <div class="vpanel"><div class="row" style="margin-bottom:10px"><input type="text" class="grow" data-pf="name" value="${esc(p.name)}" placeholder="फर्निचरचे नाव (ऐच्छिक)"><input type="number" inputmode="decimal" data-pf="price" value="${p.price||''}" placeholder="किंमत ₹ (ऐच्छिक)" style="width:120px"></div>
  <div class="row"><select data-a2="vcat" class="grow">${S.settings.cats.map(c=>`<option value="${c.id}" ${c.id===p.cat?'selected':''}>${esc(c.name)}</option>`).join('')}</select><button class="btn" data-a="addItem" data-id="${p.id}">${q?`ऑर्डरमध्ये (×${q}) + आणखी`:'ऑर्डरमध्ये टाका'}</button></div></div></div>`;
- DB.get('imgs',p.id).then(async r=>{let data=r&&r.data;if(!data&&typeof CS!=='undefined'&&CS.on)data=await CS.fetchImg(p.id);const i=$('#vpic');if(data&&i&&S.viewer&&S.viewer.ids[S.viewer.i]===p.id)i.src=data});
+ loadBigImg(p).then(data=>{const i=$('#vpic');if(data&&i&&S.viewer&&S.viewer.ids[S.viewer.i]===p.id)i.src=data});
  if(window.PE)PE.zoom();
 }
 function vgo(dir){const d=S.viewer;if(!d)return;d.i=(d.i+dir+d.ids.length)%d.ids.length;renderViewer()}
@@ -992,6 +1001,10 @@ const A={
  vdel(){const p=photo(S.viewer.ids[S.viewer.i]);ask('हा फोटो कायमचा हटवायचा?','हटवा',()=>{
    S.photos=S.photos.filter(x=>x.id!==p.id);DB.del('photos',p.id);DB.del('imgs',p.id);
    closeTop();const v=S.viewer;if(v){v.ids=v.ids.filter(x=>x!==p.id);if(!v.ids.length)closeTop();else v.i=Math.min(v.i,v.ids.length-1)}render()},true)},
+ async repairImgs(){
+  toast('फोटो तपासत आहे…',true);let bad=0,fixed=0;
+  for(const p of S.photos){const r=await DB.get('imgs',p.id);if(r&&r.data&&!(await imgMatches(p.thumb,r.data))){bad++;await DB.del('imgs',p.id,true);if(await loadBigImg(p))fixed++}}
+  hideToast();toast(bad?(bad+' चुकीचे फोटो सापडले, '+fixed+' दुरुस्त केले ✓'):'सर्व फोटो बरोबर आहेत ✓')},
  async dedupe(){
   toast('फोटो तपासत आहे…',true);
   const hash=async p=>{try{const im=await loadImgEl(p.thumb);const c=document.createElement('canvas');c.width=9;c.height=8;const x=c.getContext('2d');x.drawImage(im,0,0,9,8);const d=x.getImageData(0,0,9,8).data;let bits='';for(let y=0;y<8;y++)for(let i=0;i<8;i++){const a=d[(y*9+i)*4]*.3+d[(y*9+i)*4+1]*.59+d[(y*9+i)*4+2]*.11,b=d[(y*9+i+1)*4]*.3+d[(y*9+i+1)*4+1]*.59+d[(y*9+i+1)*4+2]*.11;bits+=a>b?'1':'0'}return{p,bits,ar:im.width/im.height}}catch(e){return null}};
@@ -1325,7 +1338,7 @@ const CS={on:false,ready:false,init:false,busy:false,pend:new Map(),cloudIds:{},
   const keep={photos:S.photos.map(x=>x.id),imgs:S.photos.map(x=>x.id),customers:S.customers.map(x=>x.id),orders:S.orders.map(x=>x.id)};
   for(const s of Object.keys(keep)){try{const ids=await Cloud.list(this.col[s]);const set=new Set(keep[s]);ids.filter(i=>!set.has(i)).forEach(i=>Cloud.del(this.col[s],i))}catch(e){console.warn(e)}}
  },
- async fetchImg(id){try{const d=await Cloud.get(this.col.imgs,id);if(d&&d.data){await DB.put('imgs',{id,data:d.data},true);return d.data}}catch(e){console.warn(e)}return null}
+ async fetchImg(id,nostore){try{const d=await Cloud.get(this.col.imgs,id);if(d&&d.data){if(!nostore)await DB.put('imgs',{id,data:d.data},true);return d.data}}catch(e){console.warn(e)}return null}
 };
 
 /* ================= boot ================= */
