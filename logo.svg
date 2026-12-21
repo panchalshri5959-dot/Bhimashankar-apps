@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#040c24"/><stop offset=".55" stop-color="#07204f"/><stop offset="1" stop-color="#0a3c8f"/></linearGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e6b4"/><stop offset=".5" stop-color="#d8b26a"/><stop offset="1" stop-color="#a07e30"/></linearGradient>
+<linearGradient id="teal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#25b9bd"/><stop offset="1" stop-color="#0f8d93"/></linearGradient>
+<linearGradient id="aqua" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a6f0f7"/><stop offset="1" stop-color="#2aa8f0"/></linearGradient>
+<linearGradient id="aqua2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f7fe0"/><stop offset="1" stop-color="#1a4fb0"/></linearGradient>
+</defs><rect width="512" height="512" rx="115" fill="url(#bg)"/><rect x="14" y="14" width="484" height="484" rx="102" fill="none" stroke="#d8b26a" stroke-opacity=".55" stroke-width="3"/><g>
+ <!-- roof -->
+ <path d="M84 262 L256 112 L428 262" fill="none" stroke="url(#gold)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+ <rect x="332" y="122" width="26" height="62" rx="4" fill="url(#gold)"/>
+ <!-- water drop in the roof -->
+ <path d="M256 150 C256 150 232 182 232 198 a24 24 0 0 0 48 0 C280 182 256 150 256 150Z" fill="url(#aqua)"/>
+ <path d="M246 196 a10 10 0 0 0 9 11" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="4" stroke-linecap="round"/>
+ <!-- sofa -->
+ <g>
+  <rect x="104" y="288" width="128" height="46" rx="14" fill="url(#teal)"/>
+  <rect x="92" y="306" width="30" height="58" rx="13" fill="#0f7f86"/>
+  <rect x="214" y="306" width="30" height="58" rx="13" fill="#0f7f86"/>
+  <rect x="112" y="322" width="112" height="42" rx="12" fill="#18a3a8"/>
+  <rect x="112" y="376" width="10" height="16" rx="3" fill="url(#gold)"/>
+  <rect x="214" y="376" width="10" height="16" rx="3" fill="url(#gold)"/>
+  <rect x="120" y="268" width="26" height="30" rx="8" fill="#f1dda8" transform="rotate(-8 133 283)"/>
+ </g>
+ <!-- water filter machine -->
+ <g>
+  <rect x="282" y="262" width="118" height="124" rx="16" fill="url(#aqua2)" stroke="#d8f6fb" stroke-opacity=".55" stroke-width="3"/>
+  <rect x="296" y="276" width="22" height="70" rx="9" fill="#05204d" fill-opacity=".85"/>
+  <rect x="325" y="276" width="22" height="70" rx="9" fill="#05204d" fill-opacity=".85"/>
+  <rect x="354" y="276" width="22" height="70" rx="9" fill="#05204d" fill-opacity=".85"/>
+  <rect x="300" y="300" width="14" height="40" rx="6" fill="#4fd8e6"/>
+  <rect x="329" y="292" width="14" height="48" rx="6" fill="#4fd8e6"/>
+  <rect x="358" y="306" width="14" height="34" rx="6" fill="#4fd8e6"/>
+  <rect x="296" y="354" width="80" height="14" rx="7" fill="#05204d" fill-opacity=".85"/>
+  <circle cx="311" cy="361" r="3.2" fill="#4fd8e6"/>
+  <circle cx="324" cy="361" r="3.2" fill="#f1dda8"/>
+  <path d="M388 336 h16 a10 10 0 0 1 10 10 v8" fill="none" stroke="url(#gold)" stroke-width="9" stroke-linecap="round"/>
+  <path d="M414 366 c0 0 -7 9 -7 13 a7 7 0 0 0 14 0 c0 -4 -7 -13 -7 -13Z" fill="url(#aqua)"/>
+ </g>
+ <!-- floor line -->
+ <path d="M84 398 H428" stroke="url(#gold)" stroke-width="6" stroke-linecap="round" stroke-opacity=".9"/>
+</g>
+</svg>
