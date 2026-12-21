@@ -932,7 +932,7 @@ function ask(msg,label,fn,danger=true,title){S.askFn=fn;openSheet({t:'ask',msg,l
 /* ---------- viewer ---------- */
 /* big image must match its thumb; a wrong local copy (shows another photo) is replaced from cloud */
 async function imgHash(src){try{const im=await loadImgEl(src);const c=document.createElement('canvas');c.width=9;c.height=8;const x=c.getContext('2d');x.drawImage(im,0,0,9,8);const d=x.getImageData(0,0,9,8).data;let b='';for(let y=0;y<8;y++)for(let i=0;i<8;i++){const a=d[(y*9+i)*4]*.3+d[(y*9+i)*4+1]*.59+d[(y*9+i)*4+2]*.11,e=d[(y*9+i+1)*4]*.3+d[(y*9+i+1)*4+1]*.59+d[(y*9+i+1)*4+2]*.11;b+=a>e?'1':'0'}return{b,ar:im.width/im.height}}catch(e){return null}}
-async function imgMatches(thumb,data){const [a,b]=await Promise.all([imgHash(thumb),imgHash(data)]);if(!a||!b)return true;if(Math.abs(a.ar-b.ar)>.08)return false;let n=0;for(let i=0;i<64;i++)if(a.b[i]!==b.b[i])n++;return n<=14}
+async function imgMatches(thumb,data){const [a,b]=await Promise.all([imgHash(thumb),imgHash(data)]);if(!a||!b)return true;if(Math.abs(a.ar-b.ar)>.08)return false;let n=0;for(let i=0;i<64;i++)if(a.b[i]!==b.b[i])n++;return n<=20}
 async function loadBigImg(p){
  const r=await DB.get('imgs',p.id);let data=r&&r.data;
  if(data&&!(await imgMatches(p.thumb,data))){await DB.del('imgs',p.id,true);data=null}

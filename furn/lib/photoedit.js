@@ -193,7 +193,8 @@ function pipeline(src,P,maxSide,final){
 /* ---------- open / close ---------- */
 PE.open=async function(pid){
  if(E)return;
- var data=null;try{var r=await DB.get('imgs',pid);data=r&&r.data;if(!data&&typeof CS!=='undefined'&&CS.on)data=await CS.fetchImg(pid)}catch(_){}
+ var data=null,ph=photo(pid);try{data=await loadBigImg(ph)}catch(_){}
+ if(!data&&ph&&ph.thumb){data=ph.thumb;toast('मोठा फोटो मिळाला नाही, छोट्या आकारात एडिट होईल')}
  if(!data){toast('फोटो उपलब्ध नाही');return}
  var img;try{img=await loadImgEl(data)}catch(_){toast('फोटो उघडता आला नाही');return}
  if(!Q('#peStyle')){var st=document.createElement('style');st.id='peStyle';st.textContent=CSS;document.head.appendChild(st)}
