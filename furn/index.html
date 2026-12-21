@@ -935,7 +935,7 @@ function renderViewer(){
  v.hidden=false;
  const act=S.active&&ord(S.active);const q=act?act.items.filter(i=>i.pid===p.id).reduce((a,i)=>a+i.qty,0):0;
  v.innerHTML=`<div class="viewer"><div class="vtop"><button data-a="closeTop" aria-label="बंद">✕</button><span class="sm" style="opacity:.8">${d.i+1} / ${d.ids.length}</span><button data-a="vedit" aria-label="एडिट" style="font-size:15px;background:rgba(255,255,255,.14);border-radius:12px;padding:0 12px">✎ एडिट</button><button data-a="vdel" aria-label="हटवा" style="font-size:15px">हटवा</button></div>
- <div class="vimg" id="vimg"><img id="vpic" src="${p.thumb}" alt="">${d.ids.length>1?'<button class="vnav" style="left:6px" data-a="vprev">‹</button><button class="vnav" style="right:6px" data-a="vnext">›</button>':''}<span class="vzm">दोन बोटांनी / दोनदा टॅप करून झूम</span></div>
+ <div class="vimg" id="vimg"><img id="vpic" src="${p.thumb}" alt="">${d.ids.length>1?'<button class="vnav" style="left:6px" data-a="vprev">‹</button><button class="vnav" style="right:6px" data-a="vnext">›</button>':''}</div>
  <div class="vpanel"><div class="row" style="margin-bottom:10px"><input type="text" class="grow" data-pf="name" value="${esc(p.name)}" placeholder="फर्निचरचे नाव (ऐच्छिक)"><input type="number" inputmode="decimal" data-pf="price" value="${p.price||''}" placeholder="किंमत ₹ (ऐच्छिक)" style="width:120px"></div>
  <div class="row"><select data-a2="vcat" class="grow">${S.settings.cats.map(c=>`<option value="${c.id}" ${c.id===p.cat?'selected':''}>${esc(c.name)}</option>`).join('')}</select><button class="btn" data-a="addItem" data-id="${p.id}">${q?`ऑर्डरमध्ये (×${q}) + आणखी`:'ऑर्डरमध्ये टाका'}</button></div></div></div>`;
  DB.get('imgs',p.id).then(async r=>{let data=r&&r.data;if(!data&&typeof CS!=='undefined'&&CS.on)data=await CS.fetchImg(p.id);const i=$('#vpic');if(data&&i&&S.viewer&&S.viewer.ids[S.viewer.i]===p.id)i.src=data});
@@ -992,10 +992,15 @@ const A={
  vdel(){const p=photo(S.viewer.ids[S.viewer.i]);ask('हा फोटो कायमचा हटवायचा?','हटवा',()=>{
    S.photos=S.photos.filter(x=>x.id!==p.id);DB.del('photos',p.id);DB.del('imgs',p.id);
    closeTop();const v=S.viewer;if(v){v.ids=v.ids.filter(x=>x!==p.id);if(!v.ids.length)closeTop();else v.i=Math.min(v.i,v.ids.length-1)}render()},true)},
- dedupe(){
-  const sig=t=>{let a=2166136261,b=5381;for(let i=0;i<t.length;i+=3){a^=t.charCodeAt(i);a=Math.imul(a,16777619);b=((b<<5)+b+t.charCodeAt(i))|0}return t.length+':'+(a>>>0)+':'+(b>>>0)};
-  const g={};S.photos.forEach(p=>{if(p.thumb)(g[sig(p.thumb)]=g[sig(p.thumb)]||[]).push(p)});
-  const plan=[];Object.values(g).forEach(a=>{if(a.length<2)return;a.sort((x,y)=>((y.name?1:0)-(x.name?1:0))||((x.created||0)-(y.created||0)));plan.push({keep:a[0],drop:a.slice(1)})});
+ async dedupe(){
+  toast('फोटो तपासत आहे…',true);
+  const hash=async p=>{try{const im=await loadImgEl(p.thumb);const c=document.createElement('canvas');c.width=9;c.height=8;const x=c.getContext('2d');x.drawImage(im,0,0,9,8);const d=x.getImageData(0,0,9,8).data;let bits='';for(let y=0;y<8;y++)for(let i=0;i<8;i++){const a=d[(y*9+i)*4]*.3+d[(y*9+i)*4+1]*.59+d[(y*9+i)*4+2]*.11,b=d[(y*9+i+1)*4]*.3+d[(y*9+i+1)*4+1]*.59+d[(y*9+i+1)*4+2]*.11;bits+=a>b?'1':'0'}return{p,bits,ar:im.width/im.height}}catch(e){return null}};
+  const hs=(await Promise.all(S.photos.map(hash))).filter(Boolean);
+  const ham=(a,b)=>{let n=0;for(let i=0;i<64;i++)if(a[i]!==b[i])n++;return n};
+  const used=new Set(),plan=[];
+  for(let i=0;i<hs.length;i++){if(used.has(i))continue;const g=[hs[i].p];for(let j=i+1;j<hs.length;j++){if(used.has(j))continue;if(Math.abs(hs[i].ar-hs[j].ar)<.04&&ham(hs[i].bits,hs[j].bits)<=4){used.add(j);g.push(hs[j].p)}}
+   if(g.length>1){g.sort((x,y)=>((y.name?1:0)-(x.name?1:0))||((x.created||0)-(y.created||0)));plan.push({keep:g[0],drop:g.slice(1)})}}
+  hideToast();
   const n=plan.reduce((s,x)=>s+x.drop.length,0);
   if(!n)return toast('डुप्लिकेट फोटो सापडले नाहीत ✓');
   ask(n+' डुप्लिकेट फोटो सापडले. एक एक ठेवून बाकीचे काढायचे?','काढा',async()=>{
@@ -1247,8 +1252,11 @@ const CS={on:false,ready:false,init:false,busy:false,pend:new Map(),cloudIds:{},
   if(this.ready)this.flush();
   Cloud.onStatus(()=>{const e=$('#cloudStatus');if(e)e.textContent=Cloud.statusText()});
  },
+ safeCap(s,n){const local=({photos:S.photos,customers:S.customers,orders:S.orders}[s]||[]).length;return n<=Math.max(3,Math.floor(local*.1))},
  async onSnap(s,r){
   let n=0;
+  const rem=r.changes.filter(c=>c.type==='removed');
+  if(rem.length&&!this.safeCap(s,rem.length)){console.warn('cloud: ignoring suspicious mass delete',s,rem.length);r.changes=r.changes.filter(c=>c.type!=='removed');rem.forEach(c=>this.mark(s,c.id))}
   for(const ch of r.changes){try{if(await this.apply(s,ch))n++}catch(e){console.warn('cloud apply',e)}}
   if(r.authoritative){this.first[s]=true;if(['photos','customers','orders','kv'].every(k=>this.first[k])&&!this.recon){this.recon=true;this.finishInit()}}
   if(n){this.fixThumbs();this.scheduleRender()}
@@ -1288,7 +1296,9 @@ const CS={on:false,ready:false,init:false,busy:false,pend:new Map(),cloudIds:{},
   let have=null;try{have=new Set(await Cloud.list(this.col.imgs))}catch(e){console.warn('reconcile list',e)}
   const imgMissing=id=>have?!have.has(id):!!first;
   const syn=this.synLoad();let gone=0;
-  const stale=(s,id)=>syn[s].has(id)&&!this.has(s,id)&&this.cloudIds[s]&&this.cloudIds[s].size>0;
+  const nst=(s,arr)=>arr.filter(x=>syn[s].has(x.id)&&!this.has(s,x.id)&&this.cloudIds[s]&&this.cloudIds[s].size>0).length;
+  const okp=this.safeCap('photos',nst('photos',S.photos)),okc=this.safeCap('customers',nst('customers',S.customers)),oko=this.safeCap('orders',nst('orders',S.orders));
+  const stale=(s,id)=>({photos:okp,customers:okc,orders:oko})[s]&&syn[s].has(id)&&!this.has(s,id)&&this.cloudIds[s]&&this.cloudIds[s].size>0;
   for(const p of [...S.photos]){
    if(stale('photos',p.id)){S.photos=S.photos.filter(x=>x.id!==p.id);await DB.del('photos',p.id,true);await DB.del('imgs',p.id,true);syn.photos.delete(p.id);gone++;continue}
    if(!this.has('photos',p.id))this.mark('photos',p.id);if(imgMissing(p.id))this.mark('imgs',p.id)}
