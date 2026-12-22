@@ -108,7 +108,7 @@ var TABS=[['crop','✂','क्रॉप'],['rot','⟳','फिरवा'],['siz
 
 var E=null;
 
-function defaults(){return{rot:0,fh:0,fv:0,ang:0,crop:{x:0,y:0,w:1,h:1},ar:null,exp:0,bri:0,con:0,sat:0,warm:0,tint:0,hil:0,sha:0,sharp:0,vig:0,fade:0,flt:'none',text:'',tsz:6,top:80,tcol:'#ffffff',tpos:'br',frame:0,fcol:'#ffffff',size:0,q:85}}
+function defaults(){return{rot:0,fh:0,fv:0,ang:0,crop:{x:0,y:0,w:1,h:1},ar:null,exp:0,bri:0,con:0,sat:0,warm:0,tint:0,hil:0,sha:0,sharp:0,vig:0,fade:0,flt:'none',text:'',tsz:6,top:80,tcol:'#ffffff',tpos:'br',frame:0,fcol:'#ffffff',size:0,q:92}}
 function clone(o){return JSON.parse(JSON.stringify(o))}
 
 /* ---------- processing ---------- */
@@ -376,7 +376,7 @@ function saveDlg(){
 async function doSave(asCopy){
  toast('जतन करत आहे…',true);
  try{
-  var out=pipeline(E.img,E.P,99999,true),data=out.toDataURL('image/jpeg',E.P.q/100),thumb=scaled(out,420,.72);
+  var out=pipeline(E.img,E.P,99999,true),data=out.toDataURL('image/jpeg',E.P.q/100),thumb=scaled(out,640,.8);
   var p=photo(E.pid),id=E.pid;
   if(asCopy){
    var np=Object.assign({},p,{id:uid(),thumb:thumb,created:Date.now(),name:p.name?p.name+' (एडिट)':''});

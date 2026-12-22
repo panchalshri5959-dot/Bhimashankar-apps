@@ -83,7 +83,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media(min-width:620px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .tile{position:relative;border-radius:20px;overflow:hidden;background:var(--s2);box-shadow:var(--sh);aspect-ratio:4/5}
-.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tile{background:#0b1426}.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center}
 .tile::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,rgba(3,22,55,.82) 100%)}
 .tmeta{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:10px 12px 11px;display:flex;flex-direction:column;gap:1px}
 .tmeta b{font-size:14.5px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff}
@@ -148,7 +148,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .vtop{display:flex;align-items:center;justify-content:space-between;padding:calc(6px + env(safe-area-inset-top,0px)) 8px 6px}
 .vtop button{color:#fff;min-width:46px;min-height:46px;font-size:22px}
 .vimg{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;touch-action:pan-y}
-.vimg img{max-width:100%;max-height:100%;object-fit:contain}
+.vimg img{width:100%;height:100%;object-fit:contain;object-position:center;display:block}
 .vnav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:60px;color:#fff;font-size:30px;background:#ffffff1f;backdrop-filter:blur(6px);border-radius:14px}
 .vpanel{background:#fff;color:var(--ink);padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px));border-radius:26px 26px 0 0}
 
@@ -475,7 +475,7 @@ async function addFiles(files){
  if(nn){let c=S.settings.cats.find(c=>c.name.toLowerCase()===nn.toLowerCase());if(!c){c={id:'c'+uid(),name:nn};S.settings.cats.push(c);saveSettings()}cat=c.id}
  toast('फोटो जोडत आहे…',true);
  for(const f of files){
-  try{const b=await loadBmp(f);const p={id:uid(),cat,name:'',price:0,thumb:scaled(b,420,.72),created:Date.now()+n};
+  try{const b=await loadBmp(f);const p={id:uid(),cat,name:'',price:0,thumb:scaled(b,640,.8),created:Date.now()+n};
    await DB.put('imgs',{id:p.id,data:scaled(b,1400,.8)});await DB.put('photos',p);S.photos.push(p);n++}
   catch(e){console.error(e)}
  }
@@ -1242,8 +1242,8 @@ const CS={on:false,ready:false,init:false,busy:false,pend:new Map(),cloudIds:{},
  },
  cloudSettings(){const s=JSON.parse(JSON.stringify(S.settings));if(!s.logoCustom)s.logo='';return s},
  async fit(data){
-  if(!data||data.length<=850000)return data;
-  try{const im=await loadImgEl(data);return scaled(im,1100,.7)}catch(e){return data}
+  const LIM=1700000;if(!data||data.length<=LIM)return data;
+  try{const im=await loadImgEl(data);let out=data;for(const [m,q] of [[2600,.88],[2200,.85],[1800,.82],[1500,.78],[1200,.72]]){out=scaled(im,m,q);if(out.length<=LIM)break}return out}catch(e){return data}
  },
  async send({s,id,del}){
   const c=this.col[s];
