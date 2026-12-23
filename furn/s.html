@@ -203,14 +203,17 @@ async function send(){
   if(!r.ok){b.disabled=false;b.textContent='ऑर्डर पाठवा';return alert(j.message||'ऑर्डर पाठवता आली नाही')}
   done=true;clearInterval(tick);sheet('');success(items,note);
  }catch(e){b.disabled=false;b.textContent='ऑर्डर पाठवा';alert('इंटरनेट नाही, पुन्हा प्रयत्न करा')}}
-/* ---------- success tick, then auto-open WhatsApp after 5 s ---------- */
+/* ---------- success tick; link is closed, then go back to where the customer came from ---------- */
+function goBack(){
+ try{window.close()}catch(e){}
+ setTimeout(function(){
+  if(history.length>1){history.back();setTimeout(fin,1200)}else fin()},150)}
+function fin(){var el=document.getElementById('cd');if(el)el.textContent='आता तुम्ही हे पान बंद करू शकता.';var b=document.getElementById('bk');if(b)b.hidden=true}
 function success(items,note){
- view='done';var num=waNum(D.shop&&D.shop.phone),url=num?'https://wa.me/'+num+'?text='+encodeURIComponent(waText(items,note)):'';
- var sec=5;
- app.innerHTML='<div class="center"><div class="okbig">✓</div><h2>ऑर्डर पाठवली!</h2><p>तुमची ऑर्डर '+esc(shopName())+' कडे पोहोचली आहे. ते लवकरच तुमच्याशी संपर्क साधतील.</p>'+(url?'<p id="cd" class="sm" style="margin-top:18px"></p><button class="btn" data-a="wa" style="margin-top:6px">आत्ताच WhatsApp उघडा</button>':'')+'</div>';
- if(!url)return;
- window.__wa=url;var el=document.getElementById('cd');
- function t(){el.textContent=sec+' सेकंदात WhatsApp वर जाईल…';if(sec<=0){location.href=url;return}sec--;setTimeout(t,1000)}t()}
+ view='done';var sec=5;
+ app.innerHTML='<div class="center"><div class="okbig">✓</div><h2>ऑर्डर पाठवली!</h2><p>तुमची ऑर्डर '+esc(shopName())+' कडे पोहोचली आहे. ते लवकरच तुमच्याशी संपर्क साधतील.</p><p class="sm">ही लिंक आता बंद झाली आहे.</p><p id="cd" class="sm" style="margin-top:18px"></p><button class="btn" id="bk" data-a="back2" style="margin-top:6px">आत्ताच परत जा</button></div>';
+ var el=document.getElementById('cd');
+ function t(){if(sec<=0){goBack();return}el.textContent=sec+' सेकंदात परत जात आहे…';sec--;setTimeout(t,1000)}t()}
 function zoom(id){var p=by(id);var d=document.createElement('div');d.className='lb';d.innerHTML='<img src="'+imgUrl(id)+'" alt=""><button aria-label="बंद">✕</button><div class="cap">'+esc(p&&p.name||'')+(p&&p.price>0?' · '+money(p.price):'')+'</div>';d.onclick=function(){d.remove()};document.body.appendChild(d)}
 document.addEventListener('click',function(e){
  var t=e.target.closest('[data-a]');if(!t||!D)return;var a=t.dataset.a,id=t.dataset.id;
@@ -223,7 +226,7 @@ document.addEventListener('click',function(e){
  else if(a==='bd'){if(e.target===t)sheet('')}
  else if(a==='q'){var v=(sel[id]||1)+parseInt(t.dataset.d,10);if(v<1){delete sel[id];if(!Object.keys(sel).length){sheet('');upd();return}}else sel[id]=Math.min(99,v);upd();review()}
  else if(a==='send')send();
- else if(a==='wa'&&window.__wa)location.href=window.__wa;
+ else if(a==='back2')goBack();
 });
 load();
 })();
