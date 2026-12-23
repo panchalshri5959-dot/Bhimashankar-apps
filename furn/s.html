@@ -64,6 +64,31 @@ textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px
 .lb button{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:50%;width:42px;height:42px;font-size:20px}
 .lb .cap{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));text-align:center;color:#fff;font-weight:700;text-shadow:0 1px 6px #000;padding:0 16px}
 .sm{font-size:13px;color:var(--mut)}
+.splash{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px 24px;color:#fff;background:radial-gradient(120% 90% at 50% 20%,#1a8fe3 0%,#0a55b8 38%,#06316b 100%)}
+.logoW{width:148px;height:148px;border-radius:38px;background:#fff;padding:0;overflow:hidden;box-shadow:0 0 0 0 rgba(255,255,255,.55),0 18px 50px rgba(0,0,0,.35);animation:reveal 1.3s cubic-bezier(.2,.8,.2,1) both,pulse 2.4s 1.3s ease-out 2}
+.logoW img{width:100%;height:100%;object-fit:cover;display:block}
+@keyframes reveal{0%{opacity:0;transform:scale(.4) rotate(-8deg);filter:blur(14px)}60%{opacity:1;transform:scale(1.07) rotate(1deg);filter:blur(0)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55),0 18px 50px rgba(0,0,0,.35)}100%{box-shadow:0 0 0 34px rgba(255,255,255,0),0 18px 50px rgba(0,0,0,.35)}}
+.splash .sn{margin:26px 0 4px;font-size:27px;font-weight:800;animation:rise .8s .9s ease both}
+.splash .sw{margin:0;font-size:19px;opacity:.95;animation:rise .8s 1.15s ease both}
+.splash .sh{margin-top:16px;font-size:20px;font-weight:700;animation:rise .8s 1.4s ease both}
+.splash .timer{margin-top:14px;animation:rise .8s 1.6s ease both}
+.splash .go{margin-top:34px;background:#fff;color:var(--navy);padding:15px 38px;font-size:18px;box-shadow:0 10px 26px rgba(0,0,0,.28);animation:rise .8s 1.8s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.splash *{animation:none!important}}
+.timer{display:inline-block;background:rgba(255,255,255,.16);border-radius:999px;padding:6px 14px;font-size:13px}
+.top .timer{background:#e8f1fd;color:var(--blue);padding:4px 10px;font-size:12px;white-space:nowrap}
+.top .timer.low,.timer.low{background:#b3261e;color:#fff}
+.top{position:sticky;top:0;z-index:15;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:#fff;box-shadow:0 2px 12px rgba(13,27,51,.08)}
+.top img{width:36px;height:36px;border-radius:10px;object-fit:cover}
+.top b{flex:1;min-width:0;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back{border:0;background:#e8f1fd;color:var(--blue);width:38px;height:38px;border-radius:12px;font-size:20px;font-weight:800}
+.album{display:block;width:100%;position:relative;border:0;padding:0;border-radius:20px;overflow:hidden;aspect-ratio:4/5;background:#0b1426;box-shadow:0 2px 12px rgba(13,27,51,.12);text-align:left;font-family:inherit}
+.album img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.album::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(3,22,55,.88) 100%)}
+.album .am{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:12px;color:#fff;display:flex;flex-direction:column;gap:2px}
+.album .am b{font-size:17px}.album .am span{font-size:13px;opacity:.9}
+.album .badge{position:absolute;top:10px;right:10px;z-index:1;background:var(--blue);color:#fff;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -85,25 +110,39 @@ async function load(){
   var r=await fetch(API+'/api/s/'+encodeURIComponent(T));var j=await r.json().catch(function(){return{}});
   if(r.status===410)return msg('⌛','ही लिंक संपली आहे','लिंक फक्त १० मिनिटे चालते. कृपया दुकानदाराकडून नवीन लिंक मागवा.');
   if(!r.ok)return msg('⚠️',esc(j.message||'ही लिंक चुकीची आहे'),'कृपया दुकानदाराकडून नवीन लिंक मागवा.');
-  D=j;T0=Date.now();render();startTimer();
+  D=j;T0=Date.now();try{history.replaceState({v:'welcome'},'')}catch(e){}render();startTimer();
  }catch(e){msg('📶','इंटरनेट नाही','इंटरनेट तपासा व पान पुन्हा उघडा.')}
 }
 function left(){return Math.max(0,(D.exp-D.now)-Math.floor((Date.now()-T0)/1000))}
 var T0=Date.now();
-function startTimer(){T0=Date.now();tick=setInterval(function(){var l=left(),el=document.getElementById('tm');
- if(l<=0){clearInterval(tick);if(!done)return msg('⌛','ही लिंक संपली आहे','लिंक फक्त १० मिनिटे चालते. कृपया दुकानदाराकडून नवीन लिंक मागवा.');return}
- if(el){el.textContent='⏱ ही लिंक '+Math.floor(l/60)+':'+String(l%60).padStart(2,'0')+' मिनिटांत संपेल';el.className='timer'+(l<120?' low':'')}},1000)}
+function startTimer(){T0=Date.now();tick=setInterval(function(){var l=left();
+ if(l<=0){clearInterval(tick);if(!done)msg('⌛','ही लिंक संपली आहे','लिंक फक्त १० मिनिटे चालते. कृपया दुकानदाराकडून नवीन लिंक मागवा.');return}
+ setTimer()},1000)}
+var view='welcome',curCat=null;
+function shopName(){return (D.shop&&D.shop.name)||'भीमाशंकर फर्निचर्स'}
+function albumsWithPhotos(){return D.albums.filter(function(a){return D.photos.some(function(p){return p.cat===a.id})})}
+function timerHTML(){return '<div class="timer tm"></div>'}
+function setTimer(){var l=left(),t=document.querySelectorAll('.tm');for(var k=0;k<t.length;k++){t[k].textContent='⏱ ही लिंक '+Math.floor(l/60)+':'+String(l%60).padStart(2,'0')+' मिनिटांत संपेल';t[k].className='timer tm'+(l<120?' low':'')}}
+function bar(){return '<div class="bar"><div class="cnt" id="cnt"></div><button class="btn" id="go" data-a="review">ऑर्डर करा</button></div>'}
 function render(){
- var shop=(D.shop&&D.shop.name)||'भीमाशंकर फर्निचर्स';
- var h='<div class="hero"><img src="logo.png" alt=""><h1>'+esc(shop)+'</h1><p>आपले स्वागत आहे</p><div class="hi">नमस्कार, '+esc(D.name)+'</div><div class="timer" id="tm"></div></div><main>';
- if(!D.photos.length)h+='<div class="center"><p>या अल्बममध्ये अजून फोटो नाहीत.</p></div>';
- D.albums.forEach(function(a){
-  var ps=D.photos.filter(function(p){return p.cat===a.id});if(!ps.length)return;
-  h+='<h2 class="alb">'+esc(a.name)+' <small>'+ps.length+' फोटो</small></h2><div class="grid">';
-  ps.forEach(function(p){h+=card(p)});h+='</div>'});
- h+='</main><div class="bar"><div class="cnt" id="cnt"></div><button class="btn" id="go" data-a="review">ऑर्डर करा</button></div>';
- app.innerHTML=h;upd();
+ var al=albumsWithPhotos();
+ if(view==='welcome'){
+  app.innerHTML='<div class="splash"><div class="logoW"><img src="logo.png" alt=""></div><h1 class="sn">'+esc(shopName())+'</h1><p class="sw">आपले स्वागत आहे</p><div class="sh">नमस्कार, '+esc(D.name)+'</div>'+timerHTML()+'<button class="btn go" data-a="enter">फोटो पहा</button></div>';
+ }else if(view==='albums'){
+  var h='<div class="top"><img src="logo.png" alt=""><b>'+esc(shopName())+'</b>'+timerHTML()+'</div><main><h2 class="alb">अल्बम निवडा <small>'+al.length+' अल्बम</small></h2><div class="grid">';
+  al.forEach(function(a){var ps=D.photos.filter(function(p){return p.cat===a.id}),n=ps.filter(function(p){return sel[p.id]}).length;
+   h+='<button class="album" data-a="open" data-id="'+esc(a.id)+'"><img loading="lazy" alt="" src="'+imgUrl(ps[0].id)+'"><span class="am"><b>'+esc(a.name)+'</b><span>'+ps.length+' फोटो</span></span>'+(n?'<span class="badge">'+n+' निवडले</span>':'')+'</button>'});
+  h+='</div></main>'+bar();app.innerHTML=h;upd();
+ }else{
+  var a=al.filter(function(x){return x.id===curCat})[0]||al[0];curCat=a.id;
+  var ps=D.photos.filter(function(p){return p.cat===a.id});
+  var h='<div class="top">'+(al.length>1?'<button class="back" data-a="back" aria-label="मागे">←</button>':'<img src="logo.png" alt="">')+'<b>'+esc(a.name)+'</b>'+timerHTML()+'</div><main><h2 class="alb">'+esc(a.name)+' <small>'+ps.length+' फोटो</small></h2><div class="grid">';
+  ps.forEach(function(p){h+=card(p)});h+='</div></main>'+bar();app.innerHTML=h;upd();
+ }
+ setTimer();window.scrollTo(0,0);
 }
+function go(v,c){view=v;if(c)curCat=c;try{history.pushState({v:v,c:curCat},'')}catch(e){}render()}
+window.addEventListener('popstate',function(e){if(!D||done)return;var st=e.state;if(st&&st.v){view=st.v;curCat=st.c;render()}else if(view==='photos'&&albumsWithPhotos().length>1){view='albums';render()}});
 function card(p){
  var on=!!sel[p.id];
  return '<div class="card'+(on?' on':'')+'" id="c_'+p.id+'"><div class="ph" data-a="zoom" data-id="'+p.id+'"><img loading="lazy" alt="" src="'+imgUrl(p.id)+'"><span class="tick">✓</span></div><div class="meta"><b>'+(esc(p.name)||'&nbsp;')+'</b>'+(p.price>0?'<div class="pr">'+money(p.price)+'</div>':'<div class="pr none">किंमत विचारा</div>')+'</div><button class="add" data-a="tog" data-id="'+p.id+'">'+(on?'✓ निवडले (काढा)':'＋ ऑर्डरमध्ये टाका')+'</button></div>'}
@@ -133,7 +172,10 @@ async function send(){
 function zoom(id){var p=by(id);var d=document.createElement('div');d.className='lb';d.innerHTML='<img src="'+imgUrl(id)+'" alt=""><button aria-label="बंद">✕</button><div class="cap">'+esc(p&&p.name||'')+(p&&p.price>0?' · '+money(p.price):'')+'</div>';d.onclick=function(){d.remove()};document.body.appendChild(d)}
 document.addEventListener('click',function(e){
  var t=e.target.closest('[data-a]');if(!t||!D)return;var a=t.dataset.a,id=t.dataset.id;
- if(a==='tog'){if(sel[id])delete sel[id];else sel[id]=1;upd()}
+ if(a==='enter'){var al=albumsWithPhotos();if(!al.length)return;if(al.length===1)go('photos',al[0].id);else go('albums')}
+ else if(a==='open')go('photos',id);
+ else if(a==='back'){if(history.state&&history.state.v==='photos')history.back();else{view='albums';render()}}
+ else if(a==='tog'){if(sel[id])delete sel[id];else sel[id]=1;upd()}
  else if(a==='zoom')zoom(id);
  else if(a==='review')review();
  else if(a==='bd'){if(e.target===t)sheet('')}
