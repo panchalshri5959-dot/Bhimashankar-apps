@@ -619,7 +619,9 @@ function homeHTML(){
  const logo=s.logo?`<img src="${s.logo}" alt="">`:`<span>${esc((s.shop||'B').trim().charAt(0))}</span>`;
  const rec=os.slice(0,5).map(o=>{const c=cust(o.cid)||{name:'—'};const k=calc(o);
   return`<button class="li" data-a="ordPage" data-id="${o.id}"><span class="grow"><span class="t">${esc(c.name)}</span><br><span class="sm mut">${orderLabel(o)} · ${fdate(o.created)} · ${o.items.length} वस्तू</span></span><span style="text-align:right"><b>${money(k.net)}</b><br><span class="pill ${k.bal>0?'due':'paid'}">${k.bal>0?'बाकी '+money(k.bal):'पूर्ण भरले'}</span></span></button>`}).join('');
+ const fresh=os.filter(o=>o.fresh).map(o=>{const c=cust(o.cid)||{name:'—'};return`<button class="li" data-a="ordPage" data-id="${o.id}"><span class="grow"><span class="t">🛒 ${esc(c.name)}</span><br><span class="sm mut">${fdate(o.created)} · ${o.items.length} वस्तू · लिंकवरून आलेली ऑर्डर</span></span><span class="pill due">नवीन</span></button>`}).join('');
  return`<div class="hero"><div class="logo">${logo}</div><div class="grow"><small>नमस्कार 👋</small><b>${esc(s.owner||s.shop)}</b><small>${esc(s.shopMr||s.shop)} · ${fdate(new Date())}</small></div></div>
+ ${fresh?`<h3 style="margin-top:0">🛒 नवीन ऑर्डर (ग्राहकांकडून)</h3><div class="list" style="margin-bottom:16px">${fresh}</div>`:''}
  <div class="stats"><div class="stat"><div class="bub g1">${ic('img',20)}</div><b>${S.photos.length}</b><small>फोटो</small></div><div class="stat"><div class="bub g2">${ic('users',20)}</div><b>${S.customers.length}</b><small>ग्राहक</small></div><div class="stat"><div class="bub g4">${ic('receipt',20)}</div><b>${os.length}</b><small>ऑर्डर</small></div><div class="stat"><div class="bub g3">${ic('wallet',20)}</div><b>${money(pend)}</b><small>येणे बाकी</small></div><div class="stat wide"><div class="bub g1">${ic('trend',20)}</div><b>${money(mo)}</b><small>या महिन्याची विक्री</small></div></div>
  <div class="card" style="margin-bottom:16px"><div class="qa"><button data-a="tab" data-id="cat"><i class="g1">${ic('img',24)}</i>कॅटलॉग</button><button data-a="newCust"><i class="g2">${ic('users',24)}</i>नवीन ग्राहक</button><button data-a="tab" data-id="ord"><i class="g4">${ic('receipt',24)}</i>ऑर्डर</button><button data-a="tab" data-id="set"><i class="g3">${ic('upi',24)}</i>पेमेंट</button></div></div>
  <h3>अलीकडील ऑर्डर</h3>${rec?`<div class="list">${rec}</div>`:'<div class="empty" style="padding:20px">अजून ऑर्डर नाहीत.</div>'}`;
@@ -718,9 +720,10 @@ function custPage(p){
  ${c.address?`<div style="margin-top:10px" class="sm"><span class="mut">पत्ता:</span> ${esc(c.address)}</div>`:''}
  ${c.mobile?`<div class="row" style="margin-top:12px"><a class="btn sec sm grow" href="tel:${esc(c.mobile)}">कॉल</a><a class="btn sec sm grow" href="https://wa.me/${waNum(c.mobile)}" target="_blank" rel="noopener">WhatsApp</a></div>`:''}</div>
  ${ledger}
- <button class="btn full" style="margin-bottom:16px" data-a="startOrder" data-id="${c.id}">＋ नवीन ऑर्डर (फोटो निवडा)</button>
+ <button class="btn full" style="margin-bottom:10px" data-a="startOrder" data-id="${c.id}">＋ नवीन ऑर्डर (फोटो निवडा)</button>
+ <button class="btn full sec" style="margin-bottom:16px" data-a="shareCat" data-id="${c.id}">🔗 कॅटलॉग लिंक पाठवा (१० मिनिटे)</button>
  <h3>ऑर्डर (${os.length})</h3>
- ${os.length?`<div class="list">${os.map(o=>{const k=calc(o);return`<button class="li" data-a="ordPage" data-id="${o.id}"><span class="grow"><span class="t">${orderLabel(o)}</span><br><span class="sm mut">${fdate(o.created)} · ${o.items.length} वस्तू</span></span><span style="text-align:right"><b>${money(k.net)}</b><br><span class="pill ${k.bal>0?'due':'paid'}">${k.bal>0?'बाकी '+money(k.bal):'पूर्ण भरले'}</span></span></button>`}).join('')}</div>`:'<div class="empty" style="padding:16px">अजून ऑर्डर नाही.</div>'}
+ ${os.length?`<div class="list">${os.map(o=>{const k=calc(o);return`<button class="li" data-a="ordPage" data-id="${o.id}"><span class="grow"><span class="t">${orderLabel(o)}</span><br><span class="sm mut">${fdate(o.created)} · ${o.items.length} वस्तू${o.fresh?' · <b style="color:#c0392b">🛒 नवीन (लिंकवरून)</b>':''}</span></span><span style="text-align:right"><b>${money(k.net)}</b><br><span class="pill ${k.bal>0?'due':'paid'}">${k.bal>0?'बाकी '+money(k.bal):'पूर्ण भरले'}</span></span></button>`}).join('')}</div>`:'<div class="empty" style="padding:16px">अजून ऑर्डर नाही.</div>'}
  <button class="btn bad full" style="margin-top:22px" data-a="delCust" data-id="${c.id}">ग्राहक हटवा</button></div>`;
 }
 function orderPage(p){
@@ -918,6 +921,11 @@ function renderSheet(){
   <label class="f"><span>प्रकार</span><div class="seg"><button class="${d.mode==='cash'?'on':''}" data-a="cpayMode" data-id="cash">रोख</button><button data-keep class="${d.mode==='upi'?'on':''}" data-a="cpayMode" data-id="upi">UPI</button></div></label>
   <label class="f"><span>तारीख</span><input type="date" id="pyDate" value="${esc(d.date)}"></label>
   <div class="btns"><button class="btn line" data-a="closeTop">रद्द</button><button class="btn" data-a="saveCustPay" data-id="${d.cid}">सेव्ह</button></div>`;
+ }else if(d.t==='share'){
+  const c=cust(d.cid)||{name:''};
+  h=`<h2>कॅटलॉग लिंक · ${esc(c.name)}</h2><p class="sm mut" style="margin-top:0">ग्राहकाला कोणते अल्बम दाखवायचे ते निवडा. एका लिंकमध्ये अनेक अल्बम पाठवता येतात. लिंक फक्त १० मिनिटे चालेल व ग्राहकाला फक्त निवडलेले अल्बम दिसतील.</p>
+  <div class="list" style="margin-bottom:14px">${S.settings.cats.map(k=>{const n=S.photos.filter(p=>p.cat===k.id).length;const on=d.sel.includes(k.id);return`<button class="li" data-keep data-a="shareTog" data-id="${k.id}" ${n?'':'disabled style="opacity:.45"'}><span class="grow"><span class="t">${esc(k.name)}</span><br><span class="sm mut">${n} फोटो</span></span><b style="font-size:20px;color:${on?'#0a55b8':'#b8c4d8'}">${on?'☑':'☐'}</b></button>`}).join('')}</div>
+  <div class="btns"><button class="btn line" data-a="closeTop">रद्द</button><button class="btn" data-a="shareGo" data-id="${d.cid}" ${d.sel.length&&!d.busy?'':'disabled'}>${d.busy?'लिंक बनवत आहे…':'लिंक बनवा व WhatsApp'}</button></div>`;
  }else if(d.t==='ask'){
   h=`<h2>${esc(d.title||'खात्री करा')}</h2><p>${esc(d.msg)}</p><div class="btns"><button class="btn line" data-a="closeTop">नको</button><button class="btn ${d.danger?'bad':''}" data-a="askYes">${esc(d.label||'होय')}</button></div>`;
  }
@@ -1073,7 +1081,21 @@ const A={
  startOrder(el,id){closeAll();endActive();startOrder(id);S.tab='cat';render();window.scrollTo(0,0);toast('फोटोवरील ＋ दाबून वस्तू निवडा')},
  endActive(){endActive()},
  /* orders */
- ordPage(el,id){push('page',{t:'order',id})},
+ shareCat(el,id){const c=cust(id);if(!c)return;try{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission()}catch(e){}push('sheet',{t:'share',cid:id,sel:[]})},
+ shareTog(el,id){const d=S.sheet;if(!d)return;const sel=d.sel.includes(id)?d.sel.filter(x=>x!==id):d.sel.concat(id);openSheet(Object.assign({},d,{sel}))},
+ async shareGo(el,id){
+  const d=S.sheet;if(!d||!d.sel.length||d.busy)return;const c=cust(id);if(!c)return;
+  openSheet(Object.assign({},d,{busy:true}));
+  try{
+   const albums=d.sel.map(k=>{const x=S.settings.cats.find(y=>y.id===k);return{id:k,name:x?x.name:''}});
+   const r=await Cloud.api('POST','/api/share',{cid:id,cname:c.name,albums,shop:{name:S.settings.shopMr||S.settings.shop,phone:S.settings.mobile}});
+   const link=new URL('s.html?t='+r.token,location.href).href;
+   const text='नमस्कार '+c.name+',\n'+(S.settings.shopMr||S.settings.shop)+' मध्ये आपले स्वागत आहे 🙏\nआपल्यासाठी निवडक फर्निचरचे फोटो खालील लिंकवर पहा. आवडलेले फोटो निवडून थेट ऑर्डर करता येईल.\n⏱ ही लिंक फक्त १० मिनिटे चालेल.\n\n'+link;
+   closeTop();
+   setTimeout(()=>{location.href=waURL(c.mobile,text)},150);
+  }catch(e){const dd=S.sheet;if(dd)openSheet(Object.assign({},dd,{busy:false}));toast(navigator.onLine===false?'इंटरनेट नाही':'लिंक बनवता आली नाही, पुन्हा प्रयत्न करा')}
+ },
+ ordPage(el,id){const o=ord(id);if(o&&o.fresh){o.fresh=false;DB.put('orders',o)}push('page',{t:'order',id})},
  moreItems(el,id){endActive();S.active=id;closeAll();S.tab='cat';render();window.scrollTo(0,0)},
  qty(el){const o=ord(S.pages[S.pages.length-1].id);const it=o.items[+el.dataset.i];it.qty=Math.max(1,it.qty+num(el.dataset.d));saveOrder(o);render()},
  rmItem(el){const o=ord(S.pages[S.pages.length-1].id);o.items.splice(+el.dataset.i,1);saveOrder(o);render()},
@@ -1221,6 +1243,36 @@ addEventListener('hashchange',()=>{if(location.hash.startsWith('#/pay'))location
 
 Object.assign(EN,{"दर प्रति नग (₹) ✎": "Rate per piece (₹) ✎", "येथे दर टाका": "Enter rate here", "रक्कम": "Amount", "बिल तयार आहे": "Bill ready", "पहा": "View", "✎ एडिट": "✎ Edit", "शेअर": "Share", "PDF डाउनलोड": "Download PDF", "एडिट मोड चालू आहे — हेच बिल अपडेट होईल, नवीन बिल बनणार नाही.": "Edit mode is on — this same bill will be updated, no new bill is created.", "बदल पूर्ण": "Done editing", "एकूण बिल": "Total billed", "जमा (मिळाले)": "Received", "बाकी": "Balance", "＋ जमा पेमेंट नोंदवा": "＋ Record payment received", "जमा झालेली रक्कम": "Payments received", "आगाऊ": "Advance", "जमा पेमेंट नोंदवा": "Record payment received", "एकूण बाकी रक्कम:": "Total balance:", "ही रक्कम सर्वात जुन्या ऑर्डरच्या बाकीतून आपोआप वजा होईल.": "This amount is automatically applied to the oldest order balances first.", "बाकी रक्कम नाही": "No balance due", "रक्कम बाकीपेक्षा जास्त आहे": "Amount is more than the balance", "जमा नोंदवले ✓": "Payment recorded ✓", "हे जमा पेमेंट हटवायचे?": "Delete this payment?"});
 /* ================= cloud sync (Cloudflare) ================= */
+/* ---- orders placed by customers from share links (f_inbox) ---- */
+const Inbox={busy:false,t:null,
+ start(){if(this.t)return;this.pull();this.t=setInterval(()=>{if(!document.hidden)this.pull()},20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)this.pull()})},
+ async pull(){
+  if(this.busy||!navigator.onLine||typeof Cloud==='undefined'||!Cloud.uid)return;this.busy=true;
+  try{
+   const ids=await Cloud.list('f_inbox');const got=[];
+   for(const id of ids){
+    const d=await Cloud.get('f_inbox',id);if(!d){await Cloud.del('f_inbox',id);continue}
+    const oid='lk'+id;
+    if(!ord(oid)){
+     let c=cust(d.cid);
+     if(!c){c=S.customers.find(x=>x.name===d.cname);if(!c){c={id:uid(),name:d.cname||'ग्राहक',mobile:'',address:'',created:Date.now()};S.customers.push(c);DB.put('customers',c)}}
+     const items=(d.items||[]).map(it=>{const p=photo(it.pid);return{pid:it.pid,name:it.name||(p&&p.name)||catName(p?p.cat:''),qty:it.qty||1,rate:it.rate||0,note:'',thumb:p?p.thumb:''}});
+     const o={id:oid,no:null,cid:c.id,items,discount:0,advance:0,delivery:'',note:'ग्राहकाने लिंकवरून ऑर्डर केली'+(d.note?' — '+d.note:''),lang:null,created:Date.now(),fresh:true,fromLink:true};
+     S.orders.push(o);await DB.put('orders',o);got.push({c,o});
+    }
+    await Cloud.del('f_inbox',id);
+   }
+   if(got.length){
+    CS.scheduleRender();
+    got.forEach(({c,o})=>{
+     const m='🛒 '+c.name+' यांनी '+o.items.reduce((a,i)=>a+i.qty,0)+' वस्तूंची ऑर्डर केली';
+     toast(m,true);setTimeout(()=>{const t=$('#toast');if(t)t.classList.remove('on')},9000);
+     try{if('Notification' in window&&Notification.permission==='granted')new Notification(S.settings.shopMr||S.settings.shop,{body:m,icon:'icon-192.png'})}catch(e){}
+     try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
+    });
+   }
+  }catch(e){}
+  this.busy=false}};
 const CS={on:false,ready:false,init:false,busy:false,pend:new Map(),cloudIds:{},first:{},
  col:{photos:'f_photos',imgs:'f_imgs',customers:'f_customers',orders:'f_orders',kv:'f_meta'},
  syn:null,
@@ -1263,6 +1315,7 @@ const CS={on:false,ready:false,init:false,busy:false,pend:new Map(),cloudIds:{},
   this.on=true;this.syn=null;this.synLoad();this.key='bf_cloud_init2_'+Cloud.uid;this.init=!!localStorage.getItem(this.key);this.ready=this.init;
   ['photos','customers','orders','kv'].forEach(s=>Cloud.listen(this.col[s],r=>this.onSnap(s,r)));
   if(this.ready)this.flush();
+  Inbox.start();
   Cloud.onStatus(()=>{const e=$('#cloudStatus');if(e)e.textContent=Cloud.statusText()});
  },
  safeCap(s,n){const local=({photos:S.photos,customers:S.customers,orders:S.orders}[s]||[]).length;return n<=Math.max(3,Math.floor(local*.1))},

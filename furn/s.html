@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="mr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#06316b">
+<title>भीमाशंकर फर्निचर्स</title>
+<link rel="icon" href="logo.png">
+<script src="lib/cloud-config.js"></script>
+<style>
+:root{--navy:#06316b;--blue:#0a55b8;--sky:#1a8fe3;--ink:#0d1b33;--mut:#5b6b85;--bg:#f2f6fc;--card:#fff;--line:#dbe5f3;--ok:#0b7a4e;--gold:#e0a82e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI","Noto Sans Devanagari","Mukta",sans-serif;background:var(--bg);color:var(--ink);padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+.hero{background:linear-gradient(160deg,#06316b,#0a55b8 70%,#1a8fe3);color:#fff;padding:calc(22px + env(safe-area-inset-top)) 18px 26px;text-align:center;border-radius:0 0 28px 28px;box-shadow:0 10px 30px rgba(6,49,107,.25)}
+.hero img{width:84px;height:84px;border-radius:22px;background:#fff;object-fit:cover;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.hero h1{margin:12px 0 2px;font-size:22px;font-weight:800}
+.hero p{margin:0;opacity:.92;font-size:15px}
+.hero .hi{margin-top:12px;font-size:17px;font-weight:700}
+.timer{display:inline-block;margin-top:12px;background:rgba(255,255,255,.16);border-radius:999px;padding:6px 14px;font-size:13px}
+.timer.low{background:#b3261e}
+main{padding:16px 14px 0;max-width:760px;margin:0 auto}
+h2.alb{font-size:18px;margin:22px 4px 10px;display:flex;align-items:center;gap:8px}
+h2.alb small{color:var(--mut);font-weight:500;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:620px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.card{background:var(--card);border-radius:18px;overflow:hidden;box-shadow:0 2px 12px rgba(13,27,51,.08);display:flex;flex-direction:column;border:2px solid transparent}
+.card.on{border-color:var(--blue)}
+.ph{position:relative;aspect-ratio:4/5;background:#0b1426;cursor:zoom-in}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center}
+.tick{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;display:none;align-items:center;justify-content:center;font-weight:800}
+.card.on .tick{display:flex}
+.meta{padding:10px 12px 4px}
+.meta b{display:block;font-size:15px;line-height:1.3;min-height:20px}
+.meta .pr{color:var(--ok);font-weight:800;font-size:16px;margin-top:2px}
+.meta .pr.none{color:var(--mut);font-weight:500;font-size:13px}
+.add{margin:8px 10px 12px;border:0;border-radius:12px;background:var(--blue);color:#fff;font-size:15px;font-weight:700;padding:11px 8px;font-family:inherit}
+.card.on .add{background:#e8f1fd;color:var(--blue)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:center;box-shadow:0 -6px 20px rgba(13,27,51,.1);z-index:20}
+.bar .cnt{flex:1;font-size:14px;color:var(--mut)}
+.bar .cnt b{color:var(--ink);font-size:18px}
+.btn{border:0;border-radius:14px;background:linear-gradient(135deg,#0a55b8,#1a8fe3);color:#fff;font-weight:800;font-size:16px;padding:13px 20px;font-family:inherit}
+.btn:disabled{opacity:.45}
+.full{width:100%}
+.center{text-align:center;padding:60px 24px}
+.center .big{font-size:56px}
+.center h2{margin:10px 0 6px}
+.center p{color:var(--mut);margin:6px 0}
+.sheetbd{position:fixed;inset:0;background:rgba(5,10,25,.55);z-index:40;display:flex;align-items:flex-end}
+.sheet{background:#fff;width:100%;max-height:88vh;overflow:auto;border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
+.sheet h3{margin:0 0 10px;font-size:19px}
+.row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.row img{width:54px;height:54px;border-radius:10px;object-fit:cover;background:#0b1426}
+.row .g{flex:1;min-width:0}
+.row .g b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .g span{color:var(--ok);font-weight:700;font-size:13.5px}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:32px;height:32px;border-radius:10px;border:1px solid var(--line);background:#f5f8fd;font-size:18px;font-weight:700}
+.qty b{min-width:22px;text-align:center}
+textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;margin:12px 0;min-height:64px}
+.lb{position:fixed;inset:0;background:#000;z-index:60;display:flex;align-items:center;justify-content:center}
+.lb img{max-width:100%;max-height:100%;object-fit:contain}
+.lb button{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:50%;width:42px;height:42px;font-size:20px}
+.lb .cap{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));text-align:center;color:#fff;font-weight:700;text-shadow:0 1px 6px #000;padding:0 16px}
+.sm{font-size:13px;color:var(--mut)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="app"><div class="center"><div class="big">⏳</div><p>लोड होत आहे…</p></div></div>
+<script>
+(function(){
+var API=(window.CLOUD_CONFIG&&window.CLOUD_CONFIG.api)||'';
+var T=new URLSearchParams(location.search).get('t')||'';
+var app=document.getElementById('app');
+var D=null,sel={},tick=null,done=false;
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function money(n){return '₹'+Number(n||0).toLocaleString('en-IN')}
+function msg(icon,h,p){app.innerHTML='<div class="center"><div class="big">'+icon+'</div><h2>'+h+'</h2><p>'+(p||'')+'</p></div>'}
+function imgUrl(id){return API+'/api/s/'+encodeURIComponent(T)+'/img/'+encodeURIComponent(id)}
+async function load(){
+ if(!/^[a-z0-9]{10,40}$/.test(T))return msg('⚠️','ही लिंक चुकीची आहे','कृपया दुकानदाराकडून नवीन लिंक मागवा.');
+ try{
+  var r=await fetch(API+'/api/s/'+encodeURIComponent(T));var j=await r.json().catch(function(){return{}});
+  if(r.status===410)return msg('⌛','ही लिंक संपली आहे','लिंक फक्त १० मिनिटे चालते. कृपया दुकानदाराकडून नवीन लिंक मागवा.');
+  if(!r.ok)return msg('⚠️',esc(j.message||'ही लिंक चुकीची आहे'),'कृपया दुकानदाराकडून नवीन लिंक मागवा.');
+  D=j;T0=Date.now();render();startTimer();
+ }catch(e){msg('📶','इंटरनेट नाही','इंटरनेट तपासा व पान पुन्हा उघडा.')}
+}
+function left(){return Math.max(0,(D.exp-D.now)-Math.floor((Date.now()-T0)/1000))}
+var T0=Date.now();
+function startTimer(){T0=Date.now();tick=setInterval(function(){var l=left(),el=document.getElementById('tm');
+ if(l<=0){clearInterval(tick);if(!done)return msg('⌛','ही लिंक संपली आहे','लिंक फक्त १० मिनिटे चालते. कृपया दुकानदाराकडून नवीन लिंक मागवा.');return}
+ if(el){el.textContent='⏱ ही लिंक '+Math.floor(l/60)+':'+String(l%60).padStart(2,'0')+' मिनिटांत संपेल';el.className='timer'+(l<120?' low':'')}},1000)}
+function render(){
+ var shop=(D.shop&&D.shop.name)||'भीमाशंकर फर्निचर्स';
+ var h='<div class="hero"><img src="logo.png" alt=""><h1>'+esc(shop)+'</h1><p>आपले स्वागत आहे</p><div class="hi">नमस्कार, '+esc(D.name)+'</div><div class="timer" id="tm"></div></div><main>';
+ if(!D.photos.length)h+='<div class="center"><p>या अल्बममध्ये अजून फोटो नाहीत.</p></div>';
+ D.albums.forEach(function(a){
+  var ps=D.photos.filter(function(p){return p.cat===a.id});if(!ps.length)return;
+  h+='<h2 class="alb">'+esc(a.name)+' <small>'+ps.length+' फोटो</small></h2><div class="grid">';
+  ps.forEach(function(p){h+=card(p)});h+='</div>'});
+ h+='</main><div class="bar"><div class="cnt" id="cnt"></div><button class="btn" id="go" data-a="review">ऑर्डर करा</button></div>';
+ app.innerHTML=h;upd();
+}
+function card(p){
+ var on=!!sel[p.id];
+ return '<div class="card'+(on?' on':'')+'" id="c_'+p.id+'"><div class="ph" data-a="zoom" data-id="'+p.id+'"><img loading="lazy" alt="" src="'+imgUrl(p.id)+'"><span class="tick">✓</span></div><div class="meta"><b>'+(esc(p.name)||'&nbsp;')+'</b>'+(p.price>0?'<div class="pr">'+money(p.price)+'</div>':'<div class="pr none">किंमत विचारा</div>')+'</div><button class="add" data-a="tog" data-id="'+p.id+'">'+(on?'✓ निवडले (काढा)':'＋ ऑर्डरमध्ये टाका')+'</button></div>'}
+function upd(){
+ var n=Object.keys(sel).length;document.getElementById('cnt').innerHTML=n?'निवडलेले: <b>'+n+'</b>':'आवडलेले फोटो निवडा';
+ document.getElementById('go').disabled=!n;
+ D.photos.forEach(function(p){var c=document.getElementById('c_'+p.id);if(!c)return;var on=!!sel[p.id];c.className='card'+(on?' on':'');c.querySelector('.add').textContent=on?'✓ निवडले (काढा)':'＋ ऑर्डरमध्ये टाका'})}
+function by(id){return D.photos.filter(function(p){return p.id===id})[0]}
+function sheet(h){var s=document.getElementById('sh');if(!s){s=document.createElement('div');s.id='sh';document.body.appendChild(s)}s.innerHTML=h?'<div class="sheetbd" data-a="bd"><div class="sheet">'+h+'</div></div>':''}
+function review(){
+ var ids=Object.keys(sel);if(!ids.length)return;
+ var h='<h3>तुमची निवड ('+ids.length+')</h3>';
+ ids.forEach(function(id){var p=by(id);if(!p)return;h+='<div class="row"><img src="'+imgUrl(id)+'" alt=""><div class="g"><b>'+(esc(p.name)||'फोटो')+'</b>'+(p.price>0?'<span>'+money(p.price)+'</span>':'')+'</div><div class="qty"><button data-a="q" data-id="'+id+'" data-d="-1">−</button><b>'+sel[id]+'</b><button data-a="q" data-id="'+id+'" data-d="1">＋</button></div></div>'});
+ h+='<textarea id="note" placeholder="साईझ / रंग / काही सांगायचे असल्यास येथे लिहा (ऐच्छिक)"></textarea><button class="btn full" data-a="send" id="sendb">ऑर्डर पाठवा</button><p class="sm" style="text-align:center">ऑर्डर थेट दुकानदाराकडे पोहोचेल.</p>';
+ sheet(h)}
+async function send(){
+ var b=document.getElementById('sendb');b.disabled=true;b.textContent='पाठवत आहे…';
+ var items=Object.keys(sel).map(function(id){return{pid:id,qty:sel[id]}});
+ try{
+  var r=await fetch(API+'/api/s/'+encodeURIComponent(T)+'/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({items:items,note:(document.getElementById('note')||{}).value||''})});
+  var j=await r.json().catch(function(){return{}});
+  if(r.status===410){sheet('');clearInterval(tick);return msg('⌛','ही लिंक संपली आहे','ऑर्डर पाठवता आली नाही. कृपया दुकानदाराकडून नवीन लिंक मागवा.')}
+  if(!r.ok){b.disabled=false;b.textContent='ऑर्डर पाठवा';return alert(j.message||'ऑर्डर पाठवता आली नाही')}
+  done=true;clearInterval(tick);sheet('');
+  msg('✅','धन्यवाद!','तुमची ऑर्डर '+esc((D.shop&&D.shop.name)||'दुकानदार')+' कडे पाठवली आहे. ते लवकरच तुमच्याशी संपर्क साधतील.');
+ }catch(e){b.disabled=false;b.textContent='ऑर्डर पाठवा';alert('इंटरनेट नाही, पुन्हा प्रयत्न करा')}}
+function zoom(id){var p=by(id);var d=document.createElement('div');d.className='lb';d.innerHTML='<img src="'+imgUrl(id)+'" alt=""><button aria-label="बंद">✕</button><div class="cap">'+esc(p&&p.name||'')+(p&&p.price>0?' · '+money(p.price):'')+'</div>';d.onclick=function(){d.remove()};document.body.appendChild(d)}
+document.addEventListener('click',function(e){
+ var t=e.target.closest('[data-a]');if(!t||!D)return;var a=t.dataset.a,id=t.dataset.id;
+ if(a==='tog'){if(sel[id])delete sel[id];else sel[id]=1;upd()}
+ else if(a==='zoom')zoom(id);
+ else if(a==='review')review();
+ else if(a==='bd'){if(e.target===t)sheet('')}
+ else if(a==='q'){var v=(sel[id]||1)+parseInt(t.dataset.d,10);if(v<1){delete sel[id];if(!Object.keys(sel).length){sheet('');upd();return}}else sel[id]=Math.min(99,v);upd();review()}
+ else if(a==='send')send();
+});
+load();
+})();
+</script>
+</body>
+</html>
