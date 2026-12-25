@@ -150,7 +150,8 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .vimg{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;touch-action:pan-y}
 .vmenu{position:absolute;top:54px;right:10px;z-index:8;background:#fff;color:#0d1b33;border-radius:14px;box-shadow:0 12px 36px rgba(0,0,0,.45);padding:6px;min-width:230px;display:flex;flex-direction:column}.vmenu[hidden]{display:none}.vmenu button{border:0;background:none;text-align:left;font:inherit;font-size:16px;padding:13px 14px;border-radius:10px;color:inherit}.vmenu button:active{background:#eef3fb}.vmenu .red{color:#c0392b}.vimg img{width:100%;height:100%;object-fit:contain;object-position:center;display:block}
 .vnav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:60px;color:#fff;font-size:30px;background:#ffffff1f;backdrop-filter:blur(6px);border-radius:14px}
-.vcap{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none;padding:0 60px;text-align:center;text-shadow:0 1px 8px #000,0 0 3px #000}.vcap b{font-size:17px}.vcap span{font-size:16px;font-weight:700;color:#7ee8b0}.vcap:empty{display:none}
+.vfab{position:absolute;right:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:6;border:0;border-radius:999px;background:linear-gradient(135deg,#0a55b8,#1a9bf0);color:#fff;font-weight:800;font-size:16px;padding:14px 20px;box-shadow:0 8px 24px rgba(0,0,0,.5);font-family:inherit}
+.vcap{position:absolute;left:0;right:0;bottom:calc(84px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none;padding:0 60px;text-align:center;text-shadow:0 1px 8px #000,0 0 3px #000}.vcap b{font-size:17px}.vcap span{font-size:16px;font-weight:700;color:#7ee8b0}.vcap:empty{display:none}
 .vpanel{background:#fff;color:var(--ink);padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px));border-radius:26px 26px 0 0}
 
 .opt{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
@@ -964,8 +965,8 @@ function renderViewer(){
  v.hidden=false;
  const act=S.active&&ord(S.active);const q=act?act.items.filter(i=>i.pid===p.id).reduce((a,i)=>a+i.qty,0):0;
  v.innerHTML=`<div class="viewer"><div class="vtop"><button data-a="closeTop" aria-label="बंद">✕</button><span class="sm" style="opacity:.8">${d.i+1} / ${d.ids.length}</span><button data-a="vmenu" aria-label="पर्याय" style="font-size:26px;line-height:1;padding:0 8px">⋮</button></div>
- <div class="vmenu" id="vmenu" hidden><button data-a="vshare">📤 हा फोटो शेअर करा</button><button data-a="vedit">✎ एडिट करा</button><button data-a="vnp">🏷 नाव व किंमत जोडा</button><button data-a="addItem" data-id="${p.id}">🛒 ${q?`ऑर्डरमध्ये (×${q}) + आणखी`:'ऑर्डरमध्ये टाका'}</button><button data-a="vvoice">🔊 आवाज निवडा</button><button data-a="vdel" class="red">🗑 फोटो हटवा</button></div>
- <div class="vimg" id="vimg"><img id="vpic" src="${p.thumb}" alt=""><div class="vcap" id="vcap">${capHTML(p)}</div>${d.ids.length>1?'<button class="vnav" style="left:6px" data-a="vprev">‹</button><button class="vnav" style="right:6px" data-a="vnext">›</button>':''}</div>
+ <div class="vmenu" id="vmenu" hidden><button data-a="vshare">📤 हा फोटो शेअर करा</button><button data-a="vedit">✎ एडिट करा</button><button data-a="vnp">🏷 नाव व किंमत जोडा</button><button data-a="vvoice">🔊 आवाज निवडा</button><button data-a="vdel" class="red">🗑 फोटो हटवा</button></div>
+ <div class="vimg" id="vimg"><img id="vpic" src="${p.thumb}" alt=""><div class="vcap" id="vcap">${capHTML(p)}</div></div><button class="vfab" data-a="addItem" data-id="${p.id}">${q?`🛒 ऑर्डरमध्ये (×${q}) + आणखी`:'🛒 ऑर्डरमध्ये टाका'}</button><div style="display:none">${d.ids.length>1?'<button class="vnav" style="left:6px" data-a="vprev">‹</button><button class="vnav" style="right:6px" data-a="vnext">›</button>':''}</div>
 </div>`;
  loadBigImg(p).then(data=>{const i=$('#vpic');if(data&&i&&S.viewer&&S.viewer.ids[S.viewer.i]===p.id)i.src=data});
  if(window.PE)PE.zoom();

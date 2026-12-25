@@ -192,11 +192,14 @@ function pipeline(src,P,maxSide,final){
 
 /* ---------- open / close ---------- */
 PE.open=async function(pid){
- if(E)return;
- var data=null,ph=photo(pid);try{data=await loadBigImg(ph)}catch(_){}
+ if(E||PE.busy)return;PE.busy=true;
+ var ld=document.createElement('div');ld.style.cssText='position:fixed;inset:0;z-index:95;background:rgba(5,7,13,.88);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font:600 17px system-ui,sans-serif';ld.innerHTML='<div style="width:44px;height:44px;border:4px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:peSpin .8s linear infinite"></div>फोटो एडिटरसाठी तयार होत आहे…<style>@keyframes peSpin{to{transform:rotate(360deg)}}</style>';document.body.appendChild(ld);
+ var done=function(){PE.busy=false;if(ld.parentNode)ld.remove()};
+ var data=null,ph=photo(pid);
+ try{data=await Promise.race([loadBigImg(ph),new Promise(function(r){setTimeout(function(){r(null)},8000)})])}catch(_){}
  if(!data&&ph&&ph.thumb){data=ph.thumb;toast('मोठा फोटो मिळाला नाही, छोट्या आकारात एडिट होईल')}
- if(!data){toast('फोटो उपलब्ध नाही');return}
- var img;try{img=await loadImgEl(data)}catch(_){toast('फोटो उघडता आला नाही');return}
+ if(!data){done();toast('फोटो उपलब्ध नाही');return}
+ var img;try{img=await loadImgEl(data)}catch(_){done();toast('फोटो उघडता आला नाही');return}
  if(!Q('#peStyle')){var st=document.createElement('style');st.id='peStyle';st.textContent=CSS;document.head.appendChild(st)}
  var root=document.createElement('div');root.className='pe';root.id='pe';
  root.innerHTML='<div class="pe-top"><button data-pe="cancel" aria-label="बंद">✕</button><b>फोटो एडिट</b><button data-pe="undo" aria-label="मागे">↶</button><button data-pe="redo" aria-label="पुढे">↷</button><button class="sv" data-pe="save">जतन करा</button></div>'+
@@ -207,7 +210,7 @@ PE.open=async function(pid){
  E={pid:pid,img:img,P:P,tab:'crop',hist:[clone(P)],hi:0,base:null,bkey:'',raf:0};
  history.pushState({pe:1},'');
  root.addEventListener('click',onClick);
- setTab('crop');
+ setTab('crop');done();
 };
 function close(fromPop){
  if(!E)return;var r=Q('#pe');if(r)r.remove();E=null;
