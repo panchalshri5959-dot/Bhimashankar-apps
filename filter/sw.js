@@ -1,4 +1,4 @@
-const C='bfws-v13';
+const C='bfws-v14';
 const FILES=['./','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-192.png','icon-maskable-512.png','lib/cloud-config.js','lib/cloud.js','lib/contacts.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(FILES.map(f=>fetch(f,{credentials:'same-origin',cache:'reload'}).then(res=>{if(res.ok)return c.put(f,res)}).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});

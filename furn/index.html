@@ -148,7 +148,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .vtop{display:flex;align-items:center;justify-content:space-between;padding:calc(6px + env(safe-area-inset-top,0px)) 8px 6px}
 .vtop button{color:#fff;min-width:46px;min-height:46px;font-size:22px}
 .vimg{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;touch-action:pan-y}
-.vimg img{width:100%;height:100%;object-fit:contain;object-position:center;display:block}
+.vmenu{position:absolute;top:54px;right:10px;z-index:8;background:#fff;color:#0d1b33;border-radius:14px;box-shadow:0 12px 36px rgba(0,0,0,.45);padding:6px;min-width:230px;display:flex;flex-direction:column}.vmenu[hidden]{display:none}.vmenu button{border:0;background:none;text-align:left;font:inherit;font-size:16px;padding:13px 14px;border-radius:10px;color:inherit}.vmenu button:active{background:#eef3fb}.vmenu .red{color:#c0392b}.vimg img{width:100%;height:100%;object-fit:contain;object-position:center;display:block}
 .vnav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:60px;color:#fff;font-size:30px;background:#ffffff1f;backdrop-filter:blur(6px);border-radius:14px}
 .vpanel{background:#fff;color:var(--ink);padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px));border-radius:26px 26px 0 0}
 
@@ -319,6 +319,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 <input type="file" id="fRestore" accept="application/json,.json" hidden>
 
 <script src="lib/contacts.js"></script>
+<script src="lib/voice.js"></script>
 <script src="lib/html2canvas.min.js"></script>
 <script src="lib/jspdf.umd.min.js"></script>
 <script src="lib/qrcode.js"></script>
@@ -690,6 +691,7 @@ function settingsHTML(){
  <a href="../" class="btn gr full" style="text-decoration:none;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:14px">⌂ मुख्य पान · Bhimashankar Apps</a>
  <div class="card" style="margin-bottom:14px"><h2>☁ क्लाउड बॅकअप</h2><p class="sm mut" style="margin-top:0">तुमचा डेटा क्लाउडवर आपोआप सेव्ह होतो. दुसऱ्या फोनवर याच ई-मेलने लॉगिन केल्यास सगळा डेटा दिसेल.</p>
  ${window.Cloud&&Cloud.uid?`<div class="sm">ई-मेल: <b data-keep>${esc(Cloud.email)}</b></div><div class="sm" style="margin:4px 0 12px">स्थिती: <b id="cloudStatus" data-keep>${esc(Cloud.statusText())}</b></div><div class="row wrap"><button class="btn grow" data-a="cloudSync">आत्ता सर्व डेटा क्लाउडवर पाठवा</button><button class="btn line grow" data-a="cloudOut">लॉगआउट</button></div>`:'<div class="tip" style="margin:0">क्लाउड सुरू नाही (इंटरनेट/लॉगिन तपासा).</div>'}</div>
+ ${window.BHVoice?BHVoice.card():''}
  <div class="card" style="margin-bottom:14px"><h2>चुकीचे फोटो दुरुस्त करा</h2><p class="sm mut" style="margin-top:0">फोटो उघडल्यावर दुसराच फोटो दिसत असेल तर हे दाबा. मोठे फोटो क्लाउडवरून पुन्हा घेतले जातात.</p><button class="btn sec full" data-a="repairImgs">फोटो दुरुस्त करा</button></div>
  <div class="card" style="margin-bottom:14px"><h2>डुप्लिकेट फोटो</h2><p class="sm mut" style="margin-top:0">एकच फोटो दोनदा आला असेल तर तो शोधून एक ठेवा. ऑर्डरमधील फोटो आपोआप योग्य फोटोला जोडले जातात.</p><button class="btn sec full" data-a="dedupe">डुप्लिकेट शोधा व काढा</button></div>
  <div class="card"><h2>बॅकअप</h2><p class="sm mut" style="margin-top:0">अॅप बंद करून पुन्हा सुरू केला तरी सर्व फोटो, ग्राहक व ऑर्डर तसेच राहतात. ते फक्त या मोबाईलमध्ये साठवले जातात. फोन बदलण्याआधी किंवा ब्राउझर डेटा clear करण्याआधी बॅकअप घ्या.</p><p class="sm" id="persistInfo" style="margin-top:0"></p>
@@ -921,6 +923,8 @@ function renderSheet(){
   <label class="f"><span>प्रकार</span><div class="seg"><button class="${d.mode==='cash'?'on':''}" data-a="cpayMode" data-id="cash">रोख</button><button data-keep class="${d.mode==='upi'?'on':''}" data-a="cpayMode" data-id="upi">UPI</button></div></label>
   <label class="f"><span>तारीख</span><input type="date" id="pyDate" value="${esc(d.date)}"></label>
   <div class="btns"><button class="btn line" data-a="closeTop">रद्द</button><button class="btn" data-a="saveCustPay" data-id="${d.cid}">सेव्ह</button></div>`;
+ }else if(d.t==='voice'){
+  h=(window.BHVoice?BHVoice.card():'')+'<div class="btns"><button class="btn" data-a="closeTop">झाले</button></div>';
  }else if(d.t==='share'){
   const c=cust(d.cid)||{name:''};
   h=`<h2>कॅटलॉग लिंक · ${esc(c.name)}</h2><p class="sm mut" style="margin-top:0">ग्राहकाला कोणते अल्बम दाखवायचे ते निवडा. एका लिंकमध्ये अनेक अल्बम पाठवता येतात. लिंक फक्त १० मिनिटे चालेल व ग्राहकाला फक्त निवडलेले अल्बम दिसतील.</p>
@@ -951,7 +955,8 @@ function renderViewer(){
  const p=photo(d.ids[d.i]);if(!p){v.hidden=true;return}
  v.hidden=false;
  const act=S.active&&ord(S.active);const q=act?act.items.filter(i=>i.pid===p.id).reduce((a,i)=>a+i.qty,0):0;
- v.innerHTML=`<div class="viewer"><div class="vtop"><button data-a="closeTop" aria-label="बंद">✕</button><span class="sm" style="opacity:.8">${d.i+1} / ${d.ids.length}</span><button data-a="vedit" aria-label="एडिट" style="font-size:15px;background:rgba(255,255,255,.14);border-radius:12px;padding:0 12px">✎ एडिट</button><button data-a="vdel" aria-label="हटवा" style="font-size:15px">हटवा</button></div>
+ v.innerHTML=`<div class="viewer"><div class="vtop"><button data-a="closeTop" aria-label="बंद">✕</button><span class="sm" style="opacity:.8">${d.i+1} / ${d.ids.length}</span><button data-a="vmenu" aria-label="पर्याय" style="font-size:26px;line-height:1;padding:0 8px">⋮</button></div>
+ <div class="vmenu" id="vmenu" hidden><button data-a="vshare">📤 हा फोटो शेअर करा</button><button data-a="vedit">✎ एडिट करा</button><button data-a="vnp">🏷 नाव व किंमत जोडा</button><button data-a="vvoice">🔊 आवाज निवडा</button><button data-a="vdel" class="red">🗑 फोटो हटवा</button></div>
  <div class="vimg" id="vimg"><img id="vpic" src="${p.thumb}" alt="">${d.ids.length>1?'<button class="vnav" style="left:6px" data-a="vprev">‹</button><button class="vnav" style="right:6px" data-a="vnext">›</button>':''}</div>
  <div class="vpanel"><div class="row" style="margin-bottom:10px"><input type="text" class="grow" data-pf="name" value="${esc(p.name)}" placeholder="फर्निचरचे नाव (ऐच्छिक)"><input type="number" inputmode="decimal" data-pf="price" value="${p.price||''}" placeholder="किंमत ₹ (ऐच्छिक)" style="width:120px"></div>
  <div class="row"><select data-a2="vcat" class="grow">${S.settings.cats.map(c=>`<option value="${c.id}" ${c.id===p.cat?'selected':''}>${esc(c.name)}</option>`).join('')}</select><button class="btn" data-a="addItem" data-id="${p.id}">${q?`ऑर्डरमध्ये (×${q}) + आणखी`:'ऑर्डरमध्ये टाका'}</button></div></div></div>`;
@@ -1031,6 +1036,19 @@ const A={
     S.photos=S.photos.filter(p=>p.id!==d.id);await DB.del('photos',d.id);await DB.del('imgs',d.id)}
    for(const x of plan)await DB.put('photos',x.keep);
    render();toast(n+' डुप्लिकेट काढले ✓')},true)},
+ vmenu(){const m=$('#vmenu');if(m)m.hidden=!m.hidden},
+ vnp(){const i=document.querySelector('#viewer [data-pf=name]');if(i){i.scrollIntoView({block:'center'});i.focus()}},
+ vvoice(){push('sheet',{t:'voice'})},
+ async vshare(){
+  const d=S.viewer;if(!d)return;const p=photo(d.ids[d.i]);if(!p)return;
+  try{
+   const data=(await loadBigImg(p))||p.thumb;const blob=await (await fetch(data)).blob();
+   const nm=(p.name||'फर्निचर').replace(/[\\/:*?"<>|]/g,'');const f=new File([blob],nm+'.jpg',{type:blob.type||'image/jpeg'});
+   const text=(p.name||'')+(p.price>0?' – ₹'+p.price:'')+'\n'+(S.settings.shopMr||S.settings.shop||'');
+   if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:text.trim()});return}
+   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nm+'.jpg';document.body.appendChild(a);a.click();a.remove();toast('फोटो डाउनलोड झाला');
+  }catch(e){if(e&&e.name!=='AbortError')toast('शेअर करता आला नाही')}
+ },
  vedit(){const d=S.viewer;if(d&&window.PE)PE.open(d.ids[d.i])},
  editPhoto(el,id){if(S.sel){S.sel.has(id)?S.sel.delete(id):S.sel.add(id);render();return}push('sheet',{t:'photo',id})},
  savePhoto(el,id){const p=photo(id);if(!p)return closeTop();p.name=$('#pfName').value.trim();p.price=num($('#pfPrice').value);DB.put('photos',p);closeTop();toast('सेव्ह झाले')},
@@ -1177,7 +1195,7 @@ const A={
   S.settings.ui=id;saveSettings();applyTheme();render()},
  async shareReady(){const r=S.ready;if(!r)return;try{await navigator.share({files:[r.file],title:r.file.name,text:waText(r.o)});closeTop()}catch(e){if(!e||e.name!=='AbortError'){saveBlob(r.file,r.file.name);toast('PDF सेव्ह झाली')}}}
 };
-document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const h=A[el.dataset.a];if(h)h(el,el.dataset.id,e)});
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');{const m=$('#vmenu');if(m&&!m.hidden&&!(el&&el.dataset.a==='vmenu'))m.hidden=true}if(!el)return;const h=A[el.dataset.a];if(h)h(el,el.dataset.id,e)});
 
 /* inputs */
 document.addEventListener('input',e=>{
@@ -1269,6 +1287,7 @@ const Inbox={busy:false,t:null,
      toast(m,true);setTimeout(()=>{const t=$('#toast');if(t)t.classList.remove('on')},9000);
      try{if('Notification' in window&&Notification.permission==='granted')new Notification(S.settings.shopMr||S.settings.shop,{body:m,icon:'icon-192.png'})}catch(e){}
      try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
+     try{window.BHVoice&&BHVoice.say(c.name+' यांनी ऑर्डर केली आहे')}catch(e){}
     });
    }
   }catch(e){}
