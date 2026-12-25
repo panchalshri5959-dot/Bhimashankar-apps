@@ -150,6 +150,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .vimg{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;touch-action:pan-y}
 .vmenu{position:absolute;top:54px;right:10px;z-index:8;background:#fff;color:#0d1b33;border-radius:14px;box-shadow:0 12px 36px rgba(0,0,0,.45);padding:6px;min-width:230px;display:flex;flex-direction:column}.vmenu[hidden]{display:none}.vmenu button{border:0;background:none;text-align:left;font:inherit;font-size:16px;padding:13px 14px;border-radius:10px;color:inherit}.vmenu button:active{background:#eef3fb}.vmenu .red{color:#c0392b}.vimg img{width:100%;height:100%;object-fit:contain;object-position:center;display:block}
 .vnav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:60px;color:#fff;font-size:30px;background:#ffffff1f;backdrop-filter:blur(6px);border-radius:14px}
+.vcap{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none;padding:0 60px;text-align:center;text-shadow:0 1px 8px #000,0 0 3px #000}.vcap b{font-size:17px}.vcap span{font-size:16px;font-weight:700;color:#7ee8b0}.vcap:empty{display:none}
 .vpanel{background:#fff;color:var(--ink);padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px));border-radius:26px 26px 0 0}
 
 .opt{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
@@ -923,6 +924,12 @@ function renderSheet(){
   <label class="f"><span>प्रकार</span><div class="seg"><button class="${d.mode==='cash'?'on':''}" data-a="cpayMode" data-id="cash">रोख</button><button data-keep class="${d.mode==='upi'?'on':''}" data-a="cpayMode" data-id="upi">UPI</button></div></label>
   <label class="f"><span>तारीख</span><input type="date" id="pyDate" value="${esc(d.date)}"></label>
   <div class="btns"><button class="btn line" data-a="closeTop">रद्द</button><button class="btn" data-a="saveCustPay" data-id="${d.cid}">सेव्ह</button></div>`;
+ }else if(d.t==='pnp'){
+  const p=S.viewer&&photo(S.viewer.ids[S.viewer.i])||{name:'',price:'',cat:''};
+  h=`<h2>नाव व किंमत</h2><label class="f"><span>फर्निचरचे नाव</span><input type="text" data-pf="name" value="${esc(p.name)}" placeholder="उदा. सागवान पलंग"></label>
+  <label class="f"><span>किंमत ₹</span><input type="number" inputmode="decimal" data-pf="price" value="${p.price||''}" placeholder="उदा. 25000"></label>
+  <label class="f"><span>अल्बम</span><select data-a2="vcat">${S.settings.cats.map(c=>`<option value="${c.id}" ${c.id===p.cat?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
+  <div class="btns"><button class="btn" data-a="closeTop">झाले</button></div>`;
  }else if(d.t==='voice'){
   h=(window.BHVoice?BHVoice.card():'')+'<div class="btns"><button class="btn" data-a="closeTop">झाले</button></div>';
  }else if(d.t==='share'){
@@ -950,16 +957,16 @@ async function loadBigImg(p){
  if(data&&!(await imgMatches(p.thumb,data))){await DB.del('imgs',p.id,true);data=null}
  if(!data&&typeof CS!=='undefined'&&CS.on){const d=await CS.fetchImg(p.id,true);if(d&&await imgMatches(p.thumb,d)){data=d;await DB.put('imgs',{id:p.id,data:d},true)}else{await DB.del('imgs',p.id,true);data=null}}
  return data}
+function capHTML(p){return (p.name?'<b>'+esc(p.name)+'</b>':'')+(p.price>0?'<span>₹'+Number(p.price).toLocaleString('en-IN')+'</span>':'')}
 function renderViewer(){
  const v=$('#viewer');const d=S.viewer;if(!d){v.hidden=true;v.innerHTML='';return}
  const p=photo(d.ids[d.i]);if(!p){v.hidden=true;return}
  v.hidden=false;
  const act=S.active&&ord(S.active);const q=act?act.items.filter(i=>i.pid===p.id).reduce((a,i)=>a+i.qty,0):0;
  v.innerHTML=`<div class="viewer"><div class="vtop"><button data-a="closeTop" aria-label="बंद">✕</button><span class="sm" style="opacity:.8">${d.i+1} / ${d.ids.length}</span><button data-a="vmenu" aria-label="पर्याय" style="font-size:26px;line-height:1;padding:0 8px">⋮</button></div>
- <div class="vmenu" id="vmenu" hidden><button data-a="vshare">📤 हा फोटो शेअर करा</button><button data-a="vedit">✎ एडिट करा</button><button data-a="vnp">🏷 नाव व किंमत जोडा</button><button data-a="vvoice">🔊 आवाज निवडा</button><button data-a="vdel" class="red">🗑 फोटो हटवा</button></div>
- <div class="vimg" id="vimg"><img id="vpic" src="${p.thumb}" alt="">${d.ids.length>1?'<button class="vnav" style="left:6px" data-a="vprev">‹</button><button class="vnav" style="right:6px" data-a="vnext">›</button>':''}</div>
- <div class="vpanel"><div class="row" style="margin-bottom:10px"><input type="text" class="grow" data-pf="name" value="${esc(p.name)}" placeholder="फर्निचरचे नाव (ऐच्छिक)"><input type="number" inputmode="decimal" data-pf="price" value="${p.price||''}" placeholder="किंमत ₹ (ऐच्छिक)" style="width:120px"></div>
- <div class="row"><select data-a2="vcat" class="grow">${S.settings.cats.map(c=>`<option value="${c.id}" ${c.id===p.cat?'selected':''}>${esc(c.name)}</option>`).join('')}</select><button class="btn" data-a="addItem" data-id="${p.id}">${q?`ऑर्डरमध्ये (×${q}) + आणखी`:'ऑर्डरमध्ये टाका'}</button></div></div></div>`;
+ <div class="vmenu" id="vmenu" hidden><button data-a="vshare">📤 हा फोटो शेअर करा</button><button data-a="vedit">✎ एडिट करा</button><button data-a="vnp">🏷 नाव व किंमत जोडा</button><button data-a="addItem" data-id="${p.id}">🛒 ${q?`ऑर्डरमध्ये (×${q}) + आणखी`:'ऑर्डरमध्ये टाका'}</button><button data-a="vvoice">🔊 आवाज निवडा</button><button data-a="vdel" class="red">🗑 फोटो हटवा</button></div>
+ <div class="vimg" id="vimg"><img id="vpic" src="${p.thumb}" alt=""><div class="vcap" id="vcap">${capHTML(p)}</div>${d.ids.length>1?'<button class="vnav" style="left:6px" data-a="vprev">‹</button><button class="vnav" style="right:6px" data-a="vnext">›</button>':''}</div>
+</div>`;
  loadBigImg(p).then(data=>{const i=$('#vpic');if(data&&i&&S.viewer&&S.viewer.ids[S.viewer.i]===p.id)i.src=data});
  if(window.PE)PE.zoom();
 }
@@ -1037,7 +1044,7 @@ const A={
    for(const x of plan)await DB.put('photos',x.keep);
    render();toast(n+' डुप्लिकेट काढले ✓')},true)},
  vmenu(){const m=$('#vmenu');if(m)m.hidden=!m.hidden},
- vnp(){const i=document.querySelector('#viewer [data-pf=name]');if(i){i.scrollIntoView({block:'center'});i.focus()}},
+ vnp(){push('sheet',{t:'pnp'})},
  vvoice(){push('sheet',{t:'voice'})},
  async vshare(){
   const d=S.viewer;if(!d)return;const p=photo(d.ids[d.i]);if(!p)return;
@@ -1203,7 +1210,7 @@ document.addEventListener('input',e=>{
  if(t.id==='custQ'){S.q=t.value;$('#custList').innerHTML=custListHTML();return}
  if(t.id==='pickQ'){$('#pickList').innerHTML=pickListHTML(t.value);return}
  if(t.dataset.s){const k=t.dataset.s;S.settings[k]=(k==='nextNo')?Math.max(1,Math.floor(num(t.value))||1):t.value;saveSettings();if(k==='shop'||k==='owner'||k==='mobile')renderHeader();return}
- if(t.dataset.pf&&S.viewer){const p=photo(S.viewer.ids[S.viewer.i]);if(!p)return;p[t.dataset.pf]=t.dataset.pf==='price'?num(t.value):t.value;DB.put('photos',p);return}
+ if(t.dataset.pf&&S.viewer){const p=photo(S.viewer.ids[S.viewer.i]);if(!p)return;p[t.dataset.pf]=t.dataset.pf==='price'?num(t.value):t.value;DB.put('photos',p);{const c=$('#vcap');if(c)c.innerHTML=capHTML(p)}return}
  const pg=S.pages[S.pages.length-1];
  if(pg&&pg.t==='order'){const o=ord(pg.id);if(!o)return;
   if(t.dataset.f){const it=o.items[+t.dataset.i];const f=t.dataset.f;it[f]=f==='rate'?num(t.value):t.value;updTotals(o);saveOrder(o)}
