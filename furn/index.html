@@ -36,7 +36,7 @@ a{color:inherit;text-decoration:none}
 
 /* floating nav */
 #nav{position:fixed;left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:560px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:12;background:rgba(255,255,255,.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:28px;box-shadow:0 12px 34px rgba(5,40,95,.25);display:flex;align-items:center;padding:8px 6px}
-#nav button{flex:1;border:0;background:none;padding:6px 2px;font-size:11px;color:#8798b3;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:16px}
+#nav button{flex:1;min-width:0;border:0;background:none;padding:6px 1px;font-size:10px;color:#8798b3;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:16px}
 #nav button.on{color:var(--blue)}
 #nav button.on svg{filter:drop-shadow(0 3px 5px rgba(10,85,184,.35))}
 #nav svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
@@ -601,6 +601,7 @@ const ICON={
  cat:'<rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/>',
  cus:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6"/><path d="M16 4.6a3.5 3.5 0 010 6.8M18 14.2c2 .8 3.5 2.8 3.5 5.8"/>',
  ord:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+ studio:'<rect x="4" y="2.5" width="16" height="19" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/><path d="M16.5 18.5l2 2 3-4"/>,
  set:'<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>'};
 function renderNav(){
  const T=[['home','मुख्यपृष्ठ'],['cus','ग्राहक'],['cat','कॅटलॉग'],['ord','ऑर्डर'],['studio','Studio'],['set','सेटिंग्ज']];
