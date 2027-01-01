@@ -303,6 +303,11 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 }
 .or{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:12.5px;margin:12px 0 4px}.or:before,.or:after{content:"";flex:1;height:1px;background:#dde7f3}
 .bill>.wm{position:absolute;z-index:5;left:0;top:0;right:0;bottom:0;overflow:hidden;pointer-events:none}.bill .wm img{position:absolute;left:50%;width:430px;height:430px;object-fit:contain;transform:translate(-50%,-50%);opacity:.22}
+
+/* Doors Design Studio */
+.studio-wrap{display:grid;gap:14px}.studio-head{padding:18px;border-radius:22px;color:#fff;background:linear-gradient(135deg,#071d40,#0757a7 62%,#16a5c8);box-shadow:0 10px 26px #06316b30}.studio-head b{font-size:20px;display:block}.studio-head p{margin:5px 0 0;color:#d8efff;font-size:13px}
+.studio-preview{height:330px;border-radius:22px;background:radial-gradient(ellipse at 50% 45%,#32445e,#111d31 72%);display:grid;place-items:center;overflow:hidden;perspective:900px;position:relative}.studio-preview:after{content:"";position:absolute;bottom:22px;width:190px;height:22px;border-radius:50%;background:#0008;filter:blur(12px)}
+.door3d{width:150px;height:270px;position:relative;transform:rotateY(-17deg) rotateX(2deg);transform-style:preserve-3d;box-shadow:16px 12px 24px #0008;z-index:1;transition:.25s}.door-face{position:absolute;inset:0;border:8px solid #4a2817;background:linear-gradient(90deg,#0002,transparent 15%,#fff1 50%,#0002),var(--wood,#9b6037);box-shadow:inset 0 0 0 2px #ffffff40,inset 0 0 0 8px #0002}.door-panel{position:absolute;left:18px;right:18px;top:22px;bottom:22px;border:5px solid #ffffff40;box-shadow:inset 0 0 0 3px #0002;background:linear-gradient(135deg,#ffffff18,#00000012)}.door-panel:before{content:"";position:absolute;left:8px;right:8px;top:8px;bottom:8px;border:2px solid #ffffff45}.door-panel.glass{background:linear-gradient(135deg,#9ee9ff99,#e9faff44);backdrop-filter:blur(2px)}.door-panel.double{top:20px;bottom:20px;background:linear-gradient(180deg,transparent 48%,#ffffff55 49%,#0002 51%,transparent 52%)}.door-handle{position:absolute;right:14px;top:52%;width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,#fff5c5,#9c7736 60%,#39270c);box-shadow:1px 1px 3px #000}.studio-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}.studio-controls label{font-size:12px;font-weight:800;color:#31496e}.studio-controls input,.studio-controls select{margin-top:5px}.studio-controls .wide{grid-column:1/-1}.wood-swatches{display:flex;gap:8px;flex-wrap:wrap;margin-top:7px}.wood-swatches button{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #cbd5e1}.template-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.template-grid button{padding:12px;border-radius:16px;background:#f2f6fc;border:1px solid #dce7f5;text-align:left;font-weight:750}.template-grid button small{display:block;color:#71839d;font-weight:500;margin-top:3px}.studio-save{display:flex;gap:8px}.studio-save>*{flex:1}@media(max-width:390px){.studio-controls{grid-template-columns:1fr}.studio-controls .wide{grid-column:auto}}
 </style>
 </head>
 <body>
@@ -598,12 +603,12 @@ const ICON={
  ord:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
  set:'<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>'};
 function renderNav(){
- const T=[['home','मुख्यपृष्ठ'],['cus','ग्राहक'],['cat','कॅटलॉग'],['ord','ऑर्डर'],['set','सेटिंग्ज']];
+ const T=[['home','मुख्यपृष्ठ'],['cus','ग्राहक'],['cat','कॅटलॉग'],['ord','ऑर्डर'],['studio','Studio'],['set','सेटिंग्ज']];
  $('#nav').innerHTML=T.map(([k,l])=>`<button class="${S.tab===k?'on':''}" data-a="tab" data-id="${k}"><svg viewBox="0 0 24 24">${ICON[k]}</svg>${l}</button>`).join('');
 }
 function renderMain(){
  const m=$('#main');const y=window.scrollY;
- m.innerHTML=({home:homeHTML,cat:catHTML,cus:custHTML,ord:ordersHTML,set:settingsHTML})[S.tab]();
+ m.innerHTML=({home:homeHTML,cat:catHTML,cus:custHTML,ord:ordersHTML,studio:studioHTML,set:settingsHTML})[S.tab]();
  if(S.tab==='cat'){
   if(S.sel){const n=S.sel.size;m.insertAdjacentHTML('beforeend',`<div class="selbar"><span>${n} निवडले</span><button class="btn sec" data-a="selMove">हलवा</button><button class="btn bad" data-a="selDel">हटवा (${n})</button></div>`)}
   else m.insertAdjacentHTML('beforeend','<button class="fab" data-a="addPhotos">＋ फोटो जोडा</button>');
@@ -999,7 +1004,34 @@ function addItem(pid){
 }
 
 /* ================= actions ================= */
+
+/* ================= Doors Design Studio ================= */
+let studioDraft={name:'My Door Design',width:900,height:2100,thickness:35,wood:'#9b6037',panel:'classic',handle:'gold',glass:false};
+let studioEditing=null;
+const STUDIO_KEY='bhimashankar-door-studio-v1';
+function studioLoad(){try{return JSON.parse(localStorage.getItem(STUDIO_KEY)||'[]')}catch(e){return[]}}
+function studioStore(a){try{localStorage.setItem(STUDIO_KEY,JSON.stringify(a))}catch(e){toast('डिझाइन सेव्ह करता आले नाही')}}
+const WOODS=[['Teak','#9b6037'],['Walnut','#59351f'],['Oak','#c18a4b'],['Mahogany','#71352d'],['Ivory','#d8c6a4'],['Charcoal','#42464b']];
+function studioPreview(d){return '<div class="studio-preview"><div class="door3d" style="width:'+Math.max(105,Math.min(190,d.width/7))+'px;height:'+Math.max(205,Math.min(285,d.height/8))+'px"><div class="door-face" style="--wood:'+d.wood+'"><div class="door-panel '+(d.glass?'glass ':'')+(d.panel==='double'?'double':'')+'"></div><i class="door-handle"></i></div></div></div>'}
+function studioHTML(){
+ const d=studioDraft, saved=studioLoad();
+ return '<div class="studio-wrap"><div class="studio-head"><b>🚪 Doors Design Studio</b><p>नवीन 3D Door Model तयार करा किंवा Template निवडून Customize करा.</p></div>'+
+ '<div class="card"><h2>3D Live Preview</h2>'+studioPreview(d)+'<p class="sm mut" style="margin:9px 0 0">Preview फिरवण्यासाठी खालील Rotate पर्याय वापरा. हा visual design preview आहे.</p><div class="row wrap" style="margin-top:10px"><button class="btn sec sm" data-a="studioRotate">↻ Rotate</button><button class="btn line sm" data-a="studioResetView">Reset View</button></div></div>'+
+ '<div class="card"><h2>Design Details</h2><label class="f"><span>Door Design Name</span><input id="sdName" type="text" value="'+esc(d.name)+'"></label><div class="studio-controls"><label>Width (mm)<input id="sdWidth" type="number" min="450" max="1800" value="'+d.width+'"></label><label>Height (mm)<input id="sdHeight" type="number" min="1200" max="3000" value="'+d.height+'"></label><label>Thickness (mm)<input id="sdThickness" type="number" min="20" max="80" value="'+d.thickness+'"></label><label>Panel Style<select id="sdPanel"><option value="classic" '+(d.panel==='classic'?'selected':'')+'>Classic</option><option value="double" '+(d.panel==='double'?'selected':'')+'>Double Panel</option><option value="modern" '+(d.panel==='modern'?'selected':'')+'>Modern</option></select></label><label>Glass<select id="sdGlass"><option value="no" '+(!d.glass?'selected':'')+'>No Glass</option><option value="yes" '+(d.glass?'selected':'')+'>Glass Panel</option></select></label><label>Handle Finish<select id="sdHandle"><option value="gold">Gold</option><option value="silver">Silver</option><option value="black">Black</option></select></label></div><h3 style="margin-top:14px">Wood Colour / Finish</h3><div class="wood-swatches">'+WOODS.map(w=>'<button title="'+w[0]+'" style="background:'+w[1]+'" data-a="studioWood" data-id="'+w[1]+'"></button>').join('')+'</div><div class="studio-save" style="margin-top:16px"><button class="btn" data-a="studioSave">💾 '+(studioEditing?'Update Design':'Save Design')+'</button><button class="btn sec" data-a="studioNew">＋ New</button></div></div>'+
+ '<div class="card"><h2>Ready Templates</h2><div class="template-grid"><button data-a="studioTemplate" data-id="classic">Classic Panel Door<small>Traditional wooden style</small></button><button data-a="studioTemplate" data-id="modern">Modern Flush Door<small>Minimal premium look</small></button><button data-a="studioTemplate" data-id="double">Double Panel Door<small>Two-panel design</small></button><button data-a="studioTemplate" data-id="glass">Glass Accent Door<small>Wood + glass combination</small></button></div></div>'+
+ '<div class="card"><h2>My Saved Designs ('+saved.length+')</h2>'+(saved.length?saved.map(x=>'<div class="li"><span class="grow"><b>'+esc(x.name)+'</b><br><span class="sm mut">'+x.width+' × '+x.height+' mm · '+esc(WOODS.find(w=>w[1]===x.wood)?.[0]||'Wood')+'</span></span><button class="btn sec sm" data-a="studioEdit" data-id="'+x.id+'">Edit</button><button class="btn bad sm" data-a="studioDelete" data-id="'+x.id+'">✕</button></div>').join(''):'<p class="sm mut">अजून कोणतेही Door Design सेव्ह केलेले नाही.</p>')+'</div></div>';
+}
+function studioRead(){const val=id=>$('#'+id);studioDraft={...studioDraft,name:val('sdName')?.value.trim()||'My Door Design',width:Math.max(450,Math.min(1800,num(val('sdWidth')?.value)||900)),height:Math.max(1200,Math.min(3000,num(val('sdHeight')?.value)||2100)),thickness:Math.max(20,Math.min(80,num(val('sdThickness')?.value)||35)),panel:val('sdPanel')?.value||'classic',glass:val('sdGlass')?.value==='yes',handle:val('sdHandle')?.value||'gold'};return studioDraft}
+function studioRefresh(){studioRead();renderMain()}
 const A={
+ studioRotate(){const d=$('.door3d');if(d)d.style.transform='rotateY(17deg) rotateX(2deg)'},
+ studioResetView(){const d=$('.door3d');if(d)d.style.transform='rotateY(-17deg) rotateX(2deg)'},
+ studioWood(el,id){studioDraft.wood=id;studioRefresh()},
+ studioTemplate(el,id){studioDraft={...studioDraft,panel:id==='glass'?'classic':id,glass:id==='glass',name:id==='classic'?'Classic Panel Door':id==='modern'?'Modern Flush Door':id==='double'?'Double Panel Door':'Glass Accent Door'};studioEditing=null;renderMain()},
+ studioNew(){studioDraft={name:'My Door Design',width:900,height:2100,thickness:35,wood:'#9b6037',panel:'classic',handle:'gold',glass:false};studioEditing=null;renderMain()},
+ studioSave(){studioRead();const a=studioLoad();if(studioEditing){const i=a.findIndex(x=>x.id===studioEditing);if(i>=0)a[i]={...studioDraft,id:studioEditing,updated:Date.now()}}else{const id=uid();a.unshift({...studioDraft,id,created:Date.now()});studioEditing=id}studioStore(a);renderMain();toast('Door Design सेव्ह झाले ✓')},
+ studioEdit(el,id){const x=studioLoad().find(x=>x.id===id);if(!x)return;studioDraft={...x};studioEditing=id;renderMain()},
+ studioDelete(el,id){const a=studioLoad().filter(x=>x.id!==id);studioStore(a);if(studioEditing===id)studioEditing=null;renderMain();toast('Design हटवले')},
  tab(el,id){S.tab=id;S.layers.length&&closeAll();render();window.scrollTo(0,0)},
  cat(el,id){S.cat=id;S.sel=null;push('album',id)},
  addCat(){push('sheet',{t:'cat'})},
@@ -1203,6 +1235,8 @@ const A={
   S.settings.ui=id;saveSettings();applyTheme();render()},
  async shareReady(){const r=S.ready;if(!r)return;try{await navigator.share({files:[r.file],title:r.file.name,text:waText(r.o)});closeTop()}catch(e){if(!e||e.name!=='AbortError'){saveBlob(r.file,r.file.name);toast('PDF सेव्ह झाली')}}}
 };
+
+document.addEventListener('change',e=>{if(['sdName','sdWidth','sdHeight','sdThickness','sdPanel','sdGlass','sdHandle'].includes(e.target.id)){studioRefresh()}});
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');{const m=$('#vmenu');if(m&&!m.hidden&&!(el&&el.dataset.a==='vmenu'))m.hidden=true}if(!el)return;const h=A[el.dataset.a];if(h)h(el,el.dataset.id,e)});
 
 /* inputs */
